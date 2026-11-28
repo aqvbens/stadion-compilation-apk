@@ -481,10 +481,13 @@ typedef struct GbTowerSessionParams {
 // Header of every thread registered with the scheduler. Sched_AddClient and Sched_RemoveClient keep the clients
 // in a singly linked list through `next`; Sched_NotifyClients posts each retrace message to `queue`, and
 // Sched_HandlePreNMI stops the threads of type-0 clients.
+// PORT: the decomp spelled this header out separately in each owner struct (and some owners left it as padding);
+// it is now one struct embedded as the first member, so the scheduler API is typed.
 //@src/scheduler.c
 typedef struct SchedClient {
     /* 0x000 */ OSThread thread;
     /* 0x1B0 */ OSMesg msgs[4]; // Sched_InitClientQueue backs `queue` with this; dp_intro asks for 4 messages.
+                                // PORT: room for 4 host-sized messages (was 0x10 bytes)
     /* 0x1C0 */ OSMesgQueue queue;
     /* 0x1D8 */ struct SchedClient* next;
     /* 0x1DC */ s32 type; // 0: stopped on pre-NMI; 2: not notified until a reset is pending

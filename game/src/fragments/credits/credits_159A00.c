@@ -1364,9 +1364,10 @@ void Credits_DrawRoleList(void) {
         // The first round draws the roll as projected quads (see Credits_DrawGlyph).
         if (sRoleTextColumn == 0) {
             gSPDisplayList(gDisplayListHead++, sRoleTextSetupDL);
-            gSPMatrix(gDisplayListHead++, (u32)&sRoleTextProjection & 0x1FFFFFFF,
+            gSPMatrix(gDisplayListHead++, (uintptr_t)&sRoleTextProjection, // PORT64: host pointer, no physical mask
                       G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_PROJECTION);
-            gSPMatrix(gDisplayListHead++, (u32)&gIdentityMtx & 0x1FFFFFFF, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            // PORT64: host pointer, no physical mask
+            gSPMatrix(gDisplayListHead++, (uintptr_t)&gIdentityMtx, G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
         }
 #else
         Font_SetActive(4, 0);
