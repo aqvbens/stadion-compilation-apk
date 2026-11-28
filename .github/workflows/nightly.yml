@@ -1,0 +1,85 @@
+# Nightly: builds main every night (03:00 UTC) when it has new commits since the last nightly, and publishes the
+# result as the rolling "nightly" prerelease (files replaced each time; the tag moves to the built commit). Does not
+# touch the "latest" tag or the newest-release marker, which stay with release.yml. Run it by hand from the Actions
+# tab to force a build. Builds only: no game data, running needs the user's own ROM.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.c.outputs.build }}
+      date: ${{ steps.c.outputs.date }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+          LAST=$(gh release view nightly --repo "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
+          if [ "$EVENT" = "workflow_dispatch" ] || [ "$LAST" != "$GITHUB_SHA" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "No new commits since the last nightly ($LAST)."
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Package
+        env:
+          TAG: nightly-${{ needs.check.outputs.date }}
+        run: |
+          mkdir -p dist
+          for dir in artifacts/*/; do
+            name=$(basename "$dir")
+            if [ -n "$(find "$dir" -maxdepth 1 -name '*.AppImage')" ]; then
+              cp "$dir"/*.AppImage "dist/${name%-x64}-x86_64-nightly.AppImage"
+              continue
+            fi
+            if [ -f "$dir/$name.app.zip" ]; then
+              cp "$dir/$name.app.zip" "dist/${name}-nightly.zip"
+              continue
+            fi
+            cp README.md "$dir/"
+            (cd "$dir" && zip -r "../../dist/${name}-nightly.zip" .)
+          done
+          ls -l dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ needs.check.outputs.date }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SHORT=$(git rev-parse --short "$GITHUB_SHA")
+          gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
+          git tag -f nightly "$GITHUB_SHA"
+          git push -f origin nightly
+          gh release create nightly dist/* --title "Nightly $DATE ($SHORT)" --target "$GITHUB_SHA" \
+            --prerelease --latest=false \
+            --notes "Automated nightly build of main at $SHORT. May be unstable. No game data included: you need your own ROM. See README.md."
