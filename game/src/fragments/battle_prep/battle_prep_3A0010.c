@@ -249,7 +249,7 @@ s32 BattlePrepResultBanner_DrawWinOrLoseLabel(s32 callback_phase, unk_func_80011
         }
 
         gDPPipeSync(gDisplayListHead++);
-        gSPSegment(gDisplayListHead++, 0x0F, (u32)Memmap_GetSegmentVaddr(texture) & 0x1FFFFFFF);
+        gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(texture)); // PORT64: host pointer, no physical mask
         gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
 
         GeoRender_ApplyMaterialState();
@@ -284,7 +284,7 @@ s32 BattlePrepResultBanner_DrawTieLabel(s32 callback_phase, unk_func_80011B94* n
         }
 
         gDPPipeSync(gDisplayListHead++);
-        gSPSegment(gDisplayListHead++, 0x0F, (u32)Memmap_GetSegmentVaddr(texture) & 0x1FFFFFFF);
+        gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(texture)); // PORT64: host pointer, no physical mask
         gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
 
         GeoRender_ApplyMaterialState();
