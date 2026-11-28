@@ -2,13 +2,13 @@
 """Checks src/port/generated/rom_layouts.c, the tables that map the game's US Rev 2 ROM offsets onto every other
 Stadium ROM (tools/gen_rom_layouts.py).
 
-Without ROMs: no row ends before it starts, and the main segment's rows ("text") never overlap another piece.
-A main segment row inside another piece wins the lookup there (rom_version.cpp takes the innermost row) and moves that
-piece's reads by the main segment's delta, which is how the European ROMs once read the GB Tower's border images
-0x30 bytes late and crashed decompressing garbage.
+Without ROMs: no row ends before it starts, and the main segment's rows ("text") never overlap another piece,
+neither in Rev 2 nor in the ROM. A main segment row inside another piece wins the lookup there (rom_version.cpp
+takes the innermost row) and moves that piece's reads by the main segment's delta, which is how the European ROMs
+once read the GB Tower's border images 0x30 bytes late and crashed decompressing garbage.
 
 With --rom-dir (a folder holding "Pokemon Stadium (<release>).z64" for each release): the Yay0 data the GB Tower
-loads (its UI graphics and the three SGB borders) is found where the lookup sends each ROM's reads.
+loads (its audio data, UI graphics and the three SGB borders) is found where the lookup sends each ROM's reads.
 
 Usage: tools/test_rom_layouts.py [--rom-dir DIR]   (exit status 1 when a check fails)"""
 import argparse, pathlib, re, sys
@@ -30,7 +30,13 @@ ROMS = {
 REV2 = "Pokemon Stadium (USA) (Rev 2).z64"
 # Rev 2 offsets of the GB Tower's Yay0 files (gb_tower_emulator.h: fragment1_misc_yay0_ROM_START + offset)
 FRAGMENT1_MISC_YAY0 = 0xADE70
-GB_TOWER_YAY0 = {"border tier 0": 0x46CA0, "border tier 1": 0x477D0, "border tier 2": 0x501C0, "UI graphics": 0x54F20}
+GB_TOWER_YAY0 = {
+    "APU data (GbApu_Reset)": 0x0,
+    "border tier 0": 0x46CA0,
+    "border tier 1": 0x477D0,
+    "border tier 2": 0x501C0,
+    "UI graphics": 0x54F20,
+}
 
 
 def tables():
@@ -59,14 +65,18 @@ def check_table(name, rows):
         # zero-length rows are linker markers (heap); a piece may be longer in a translated ROM, so only the order
         if ge < gs or ve < vs or (n == "text" and ge == gs):
             errors.append(f"{name}: row 0x{gs:X}-0x{ge:X} ({n}) ends before it starts")
-    pieces = [r for r in rows if r[4] != "text" and r[1] > r[0]]
-    for gs, ge, _, _, n in rows:
-        if n != "text":
-            continue
-        for ps, pe, _, _, pn in pieces:
-            if gs < pe and ps < ge:
-                errors.append(f"{name}: main segment row 0x{gs:X}-0x{ge:X} overlaps {pn} 0x{ps:X}-0x{pe:X}")
-                break
+    # both sides: a row's Rev 2 range (what the lookup matches) and its range in this ROM (where reads go)
+    for side, label in ((0, "Rev 2"), (2, name)):
+        pieces = [r for r in rows if r[4] != "text" and r[side + 1] > r[side]]
+        for r in rows:
+            if r[4] != "text":
+                continue
+            s, e = r[side], r[side + 1]
+            for p in pieces:
+                if s < p[side + 1] and p[side] < e:
+                    errors.append(f"{name}: main segment row {label} 0x{s:X}-0x{e:X} overlaps {p[4]} "
+                                  f"{label} 0x{p[side]:X}-0x{p[side + 1]:X}")
+                    break
     return errors
 
 
