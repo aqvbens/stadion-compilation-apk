@@ -138,7 +138,8 @@ s32 Credits_DrawGlyph(s32 x, s32 y, s16 c) {
     if ((sFontContext->flags & 1) && !(sFontContext->flags & 2)) {
         sFontContext->flags |= 2;
 
-        gDPLoadMultiBlock(gDisplayListHead++, (u32)set->texture + ((set->width << 8) * set->height), 0x0100, 1,
+        // PORT64: host pointer (was (u32), which truncates it)
+        gDPLoadMultiBlock(gDisplayListHead++, (uintptr_t)set->texture + ((set->width << 8) * set->height), 0x0100, 1,
                           G_IM_FMT_I, G_IM_SIZ_8b, set->width, set->height, 0, G_TX_NOMIRROR | G_TX_CLAMP,
                           G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     }
@@ -146,7 +147,8 @@ s32 Credits_DrawGlyph(s32 x, s32 y, s16 c) {
     if (set->texture + offset != sFontContext->unk_4C) {
         sFontContext->unk_4C = set->texture + offset;
 
-        gDPLoadTextureBlock(gDisplayListHead++, (u32)set->texture + offset, G_IM_FMT_IA, G_IM_SIZ_8b, set->width,
+        // PORT64: host pointer (was (u32), which truncates it)
+        gDPLoadTextureBlock(gDisplayListHead++, (uintptr_t)set->texture + offset, G_IM_FMT_IA, G_IM_SIZ_8b, set->width,
                             set->height, 0, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK,
                             G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     }
