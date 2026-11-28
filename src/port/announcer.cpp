@@ -6,7 +6,7 @@
 // bank on stream channel 1. Port_AnnouncerClip picks the bank the clip comes from: the Japanese release's (from the
 // Japanese ROM the player provided) where the restored content says so, else the loaded ROM's. The line it picked is
 // published for the subtitles (game side: src/port/enhancements/subtitles.c), keyed by its bank's region and its
-// index there, so translation/subtitles.csv has a row per line of each dub: SUBTITLE_ANNOUNCER_<EN|JP>_<%03X>.
+// index there, so translation/subtitles.csv has a row per line of each dub: SUBTITLE_ANNOUNCER_<EN|JP|FR|DE|ES|IT>_<%03X>.
 #include "StadionPort.h"
 #include "Engine.h"
 #include "language_prompt.h"
@@ -111,16 +111,27 @@ bool JapaneseAnnouncer() {
     return ncup;
 }
 
-// The dub of the loaded ROM's bank, as the subtitle rows name it ("" for one without rows yet).
-const char* LoadedRegion() {
-    static std::string region;
-    static bool read = false;
-    if (!read) {
-        read = true;
+// The dubs with subtitle rows: the row ids' region (index = the region number published below, 0 none) and the
+// language the announcer speaks. US and English Europe share the EN bank; FR/DE/ES/IT have their own dubs.
+constexpr struct {
+    const char* name;
+    const char* spoken;
+} kRegions[] = { { "", "" }, { "EN", "en" }, { "JP", "jp" }, { "FR", "fr" }, { "DE", "de" }, { "ES", "es" }, { "IT", "it" } };
+constexpr int kJapanRegion = 2;
+
+// The region of the loaded ROM's bank (0: none).
+int LoadedRegion() {
+    static int region = -1;
+    if (region < 0) {
+        region = 0;
         const std::string lang = Port::RomSize() >= 0x40 ? Port::RomLanguageFromHeader(Port::RomData()) : "";
-        region = lang == "en" ? "EN" : ""; // US and English EU share their bank; FR/DE/ES/IT have their own dubs
+        for (int r = 1; r < (int)(sizeof kRegions / sizeof kRegions[0]); r++) {
+            if (r != kJapanRegion && lang == kRegions[r].spoken) {
+                region = r;
+            }
+        }
     }
-    return region.c_str();
+    return region;
 }
 
 // The row of the mode music table (Audio_SelectModeMusic) the battle's opening lines come from.
@@ -128,11 +139,11 @@ int gModeRow = -1;
 
 // The line on screen: published here (the audio thread may start lines), read by the game thread's draw.
 volatile int gSerial = 0;
-volatile int gRegion = 0; // 0 none, 1 EN, 2 JP
+volatile int gRegion = 0; // kRegions index
 volatile int gKey = 0;
 
 const char* RegionName(int region) {
-    return region == 2 ? "JP" : region == 1 ? "EN" : "";
+    return region > 0 && region < (int)(sizeof kRegions / sizeof kRegions[0]) ? kRegions[region].name : "";
 }
 
 // PORT_SUBTITLE_TEST=<region>_<hex id> (or just the hex id, the loaded ROM's dub): that line, pinned on screen.
@@ -142,11 +153,12 @@ bool TestLine(int* region, int* key) {
         r = 0;
         const char* v = getenv("PORT_SUBTITLE_TEST");
         if (v != nullptr && *v != '\0') {
-            if (strncmp(v, "JP_", 3) == 0 || strncmp(v, "EN_", 3) == 0) {
-                r = v[0] == 'J' ? 2 : 1;
-                v += 3;
-            } else {
-                r = strcmp(LoadedRegion(), "EN") == 0 ? 1 : 0;
+            r = LoadedRegion();
+            for (int i = 1; i < (int)(sizeof kRegions / sizeof kRegions[0]); i++) {
+                if (strncmp(v, kRegions[i].name, 2) == 0 && v[2] == '_') {
+                    r = i;
+                    v += 3;
+                }
             }
             k = (int)strtol(v, nullptr, 16);
         }
@@ -195,7 +207,7 @@ void Port_AnnouncerModeRow(int row) {
 }
 
 uint32_t Port_AnnouncerClip(uint32_t id, uint32_t romOffset) {
-    int region = strcmp(LoadedRegion(), "EN") == 0 ? 1 : 0;
+    int region = LoadedRegion();
     int key = (int)id;
     if (JapaneseAnnouncer()) {
         int jp = JapaneseId(id);
@@ -211,7 +223,7 @@ uint32_t Port_AnnouncerClip(uint32_t id, uint32_t romOffset) {
         const auto& clips = JapaneseClips();
         if (jp > 0 && jp <= (int)clips.size()) {
             romOffset = clips[jp - 1];
-            region = 2;
+            region = kJapanRegion;
             key = jp;
         }
     }
@@ -258,7 +270,7 @@ const char* Port_SubtitleText(void) {
     }
     const int setting = Port_SubtitlesSetting();
     const std::string lang = Port::TextTargetLanguage();
-    const std::string spoken = region == 2 ? "jp" : "en";
+    const std::string spoken = kRegions[region].spoken;
     if (setting == PORT_SUBTITLES_OFF || (setting == PORT_SUBTITLES_NON_NATIVE && lang == spoken)) {
         return nullptr;
     }

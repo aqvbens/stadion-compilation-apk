@@ -129,8 +129,9 @@ font has is drawn by it; any other (kana, kanji, Hangul, ...) by hippodrome-util
   (`Audio_QueueSequenceId`, one-based) in upper-case hex. `en` is what the announcer says.
 - `SUBTITLE_ANNOUNCER_JP_<NNN>`: the Japanese ROM's announcer, which the port plays on the restored Nintendo Cups
   (`src/port/announcer.cpp`). `jp` is what he says, written with kanji; `md5` is its md5 in EUC-JP.
-- Clips without speech (0.2 s placeholders, mostly status moves the announcer never names) have no rows. The French,
-  German, Spanish and Italian dubs are not transcribed yet, so their ROMs show no subtitles.
+- `SUBTITLE_ANNOUNCER_FR_<NNN>`, `_DE_`, `_ES_`, `_IT_`: the French, German, Spanish and Italian dubs of those ROMs,
+  the same clip ids; the dub's own language column is what its announcer says.
+- Clips without speech (0.2 s placeholders, mostly status moves the announcer never names) have no rows.
 - Official names (species, moves, characters, cups, cities) per language as everywhere else; the rest is translated
   literally from the line that was spoken.
 - `tools/announcer/announcer_clips.c` decodes a ROM's clips to WAV files to check transcriptions against the audio.
