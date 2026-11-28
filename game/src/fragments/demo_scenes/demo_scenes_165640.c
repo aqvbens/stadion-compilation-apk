@@ -152,6 +152,12 @@ static void* sArenaFile2Data; // Arena archive file 2; also read into sArenaFill
 static ClearCeremonyTextPanel* sNicknamePanel;
 static ClearCeremonyTextPanel* sClearTextPanel;
 static ClearCeremonyTextPanel* sCupNamePanel;
+// PORT: the Japanese ROM's cup_clear_ui, for a cleared Nintendo Cup (NULL otherwise). Its "ニンテンドウカップ '97",
+// '98 and '99 textures sit where the western one repeats "POKé CUP" (D_30024E0, D_30032A0, D_3004060).
+#define NC_JP_CUP_CLEAR_UI_START 0x6AEBE0
+#define NC_JP_CUP_CLEAR_UI_END 0x6B3010
+static u8* sNcJpClearUi;
+static const u16 sNcJpCupNameOffsets[] = { 0x24E0, 0x32A0, 0x4060 };
 static ClearCeremonyTextPanel* sBallTierPanel;
 static ClearCeremonyTextPanel* sRound2BadgePanel;
 static s16 sOrbitSpeed;
@@ -611,6 +617,14 @@ void ClearCeremony_ConfigureTextPanels(void) {
         ClearCeremony_SetupTextPanel(sBallTierPanel, &D_3004E20, -170.0f, 0x3C, 0x78, 0x14);
     } else if (gSessionContext.modeSelection == 3) {
         ClearCeremony_SetupTextPanel(sBallTierPanel, &D_3005780, -170.0f, 0x3C, 0x78, 0x14);
+    }
+
+    // PORT: the Nintendo Cups (restored content): the western cup_clear_ui has "POKé CUP" in all three of the
+    // Japanese release's Nintendo Cup slots, so the cup name comes from the Japanese ROM's copy
+    if (sNcJpClearUi != NULL) {
+        ClearCeremony_SetupTextPanel(sCupNamePanel, sNcJpClearUi + sNcJpCupNameOffsets[gSessionContext.ruleCategory - 1],
+                                     -100.0f, 0x1E, (gSessionContext.ruleCategory == 3) ? 0xA8 : 0xB0, 0x14);
+        return;
     }
 
     switch (gSessionContext.ruleCategory) {
@@ -1348,6 +1362,13 @@ s32 Stage_ShowClearCeremony(void) {
 
     ASSET_LOAD(D_1000000, common_menu1_ui, 0);
     ASSET_LOAD(D_3000000, cup_clear_ui, 0);
+    // PORT: a cleared Nintendo Cup ('97 = rule category 1, '98 = 2, '99 = 3 with its flag; 3 alone is the Poké Cup)
+    sNcJpClearUi = NULL;
+    if (Port_NcAvailable() && ((gSessionContext.ruleCategory == 1) || (gSessionContext.ruleCategory == 2) ||
+                               ((gSessionContext.ruleCategory == 3) && Port_NcIs99()))) {
+        sNcJpClearUi = Asset_LoadCompressed((u8*)(uintptr_t)Port_NcJapanRom(NC_JP_CUP_CLEAR_UI_START),
+                                            (u8*)(uintptr_t)Port_NcJapanRom(NC_JP_CUP_CLEAR_UI_END), 0, 0);
+    }
 
     FRAGMENT_LOAD(FRAGMENT_MODEL_CALLBACK_LIBRARY);
 
