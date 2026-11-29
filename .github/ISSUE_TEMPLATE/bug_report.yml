@@ -28,9 +28,9 @@ body:
       required: true
 
   - type: dropdown
-    id: ROM
+    id: rom
     attributes:
-      label: ROM
+      label: Stadium ROM
       description: Your ROM version, as reported on the launcher
       options:
         - US 1.0
@@ -69,9 +69,9 @@ body:
       required: true
 
   - type: dropdown
-    id: GB ROM
+    id: gb_rom
     attributes:
-      label: ROM
+      label: Game Boy ROM
       description: Your Gameboy version, if applicable
       options:
         - Pokemon - Blue Version (USA, Europe)
