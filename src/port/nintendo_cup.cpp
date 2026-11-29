@@ -281,9 +281,10 @@ std::vector<uint8_t> ConvertTrainers(int index, const std::string& lang) {
             memcpy(w + 4, cls->second.first.data(), 12);
             memcpy(w + 0x10, cls->second.second.data(), 40);
         } else {
-            // a Nintendo Cup '98 finalist: their names from the translation tables, in capitals as the cups' are
+            // a Nintendo Cup '98 finalist: their names from the translation tables, in capitals as the cups' are. The
+            // full name keeps its line break (family name, then given name): battle prep's caption prints two lines.
             const std::string name1 = Port::TextUpper(OneLine(JpText("", address + 4, lang)));
-            const std::string name2 = Port::TextUpper(OneLine(JpText("", address + 0x10, lang)));
+            const std::string name2 = Port::TextUpper(JpText("", address + 0x10, lang));
             PutName(w + 4, 12, Port::TextEncode(name1.empty() ? std::string("?") : name1));
             PutName(w + 0x10, 40, Port::TextEncode(name2.empty() ? name1 : name2));
         }
