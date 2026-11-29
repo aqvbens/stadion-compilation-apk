@@ -432,6 +432,10 @@ const char* Port_NcText(int id) {
     return it->second.c_str();
 }
 
+int Port_NcTextIsJapanese(void) {
+    return Port::TextTargetLanguage() == "jp";
+}
+
 const char* Port_NcTableText(uint32_t table, uint32_t index) {
     // The western releases' message tables keep three "POKé CUP" slots wherever a cup list is indexed by mode or rule
     // category (the Japanese release's Nintendo Cups '97, '98 and '99). The '97 and '98 slots are only ever shown for
