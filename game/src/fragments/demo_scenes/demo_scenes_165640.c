@@ -152,6 +152,15 @@ static void* sArenaFile2Data; // Arena archive file 2; also read into sArenaFill
 static ClearCeremonyTextPanel* sNicknamePanel;
 static ClearCeremonyTextPanel* sClearTextPanel;
 static ClearCeremonyTextPanel* sCupNamePanel;
+// PORT: a cleared Nintendo Cup's name (restored content). The western cup_clear_ui repeats "POKé CUP" where the
+// Japanese one has "ニンテンドウカップ '97", '98 and '99 (D_30024E0, D_30032A0, D_3004060), and its lettering has no
+// N, D or digits. With Japanese text the Japanese ROM's picture is shown (sNcJpClearUi); otherwise the name is
+// printed in the chosen language (sNcCupName). Both are NULL for the other cups.
+#define NC_JP_CUP_CLEAR_UI_START 0x6AEBE0
+#define NC_JP_CUP_CLEAR_UI_END 0x6B3010
+static u8* sNcJpClearUi;
+static const char* sNcCupName;
+static const u16 sNcJpCupNameOffsets[] = { 0x24E0, 0x32A0, 0x4060 };
 static ClearCeremonyTextPanel* sBallTierPanel;
 static ClearCeremonyTextPanel* sRound2BadgePanel;
 static s16 sOrbitSpeed;
@@ -613,6 +622,19 @@ void ClearCeremony_ConfigureTextPanels(void) {
         ClearCeremony_SetupTextPanel(sBallTierPanel, &D_3005780, -170.0f, 0x3C, 0x78, 0x14);
     }
 
+    // PORT: a cleared Nintendo Cup's name: the Japanese picture, or the name printed by ClearCeremony_DrawCupName
+    if (sNcJpClearUi != NULL) {
+        ClearCeremony_SetupTextPanel(sCupNamePanel, sNcJpClearUi + sNcJpCupNameOffsets[gSessionContext.ruleCategory - 1],
+                                     -100.0f, 0x1E, (gSessionContext.ruleCategory == 3) ? 0xA8 : 0xB0, 0x14);
+        return;
+    }
+    if (sNcCupName != NULL) {
+        Font_SetActive(0x10, 0);
+        ClearCeremony_SetupTextPanel(sCupNamePanel, NULL, -100.0f, 0x1E, Font_MeasureTextExtent(0x10, 0, "%s", sNcCupName),
+                                     0x14);
+        return;
+    }
+
     switch (gSessionContext.ruleCategory) {
         case 1:
             ClearCeremony_SetupTextPanel(sCupNamePanel, &D_30024E0, -100.0f, 0x1E, 0xB0, 0x14);
@@ -901,6 +923,28 @@ s32 ClearCeremony_StepPanelBounce(ClearCeremonyTextPanel* panel, f32 restitution
     return 0;
 }
 
+// PORT: draws the cup name panel: its texture, or a cleared Nintendo Cup's name printed in the panel's colors
+static void ClearCeremony_DrawCupName(SpriteColorParams* colors) {
+    if (sNcCupName == NULL) {
+        UI_DrawGradientTexture(sCupNamePanel->texture, sCupNamePanel->positionX, sCupNamePanel->positionY,
+                               sCupNamePanel->width, sCupNamePanel->height, colors);
+        return;
+    }
+    Font_BeginTranslucentTextRendering();
+    Font_EnableTwoCycleTexturing();
+    Font_SetActive(0x10, 0);
+    // the pictures' dark edge (env) as a shadow, then the letters in their color (prim), lighter toward the top
+    Gfx_SetPrimColor((u8)colors->unk_06, (u8)colors->unk_08, (u8)colors->unk_0A, 0xFF);
+    Gfx_SetEnvColor((u8)colors->unk_06, (u8)colors->unk_08, (u8)colors->unk_0A, 0xFF);
+    Font_Printf((s32)sCupNamePanel->positionX + 1, sCupNamePanel->positionY - 1, "%s", sNcCupName);
+    Gfx_SetPrimColor(((u8)colors->unk_00 + 0xFF) / 2, ((u8)colors->unk_02 + 0xFF) / 2, ((u8)colors->unk_04 + 0xFF) / 2,
+                     0xFF);
+    Gfx_SetEnvColor((u8)colors->unk_00, (u8)colors->unk_02, (u8)colors->unk_04, 0xFF);
+    Font_Printf((s32)sCupNamePanel->positionX, sCupNamePanel->positionY - 2, "%s", sNcCupName);
+    Font_DisableTwoCycleTexturing();
+    Font_EndTexturedTextRendering();
+}
+
 /**
  * Draws the ceremony captions. On the trophy (slot 6): configures the panels, bounces in CLEAR, the cup
  * name, the R-2 badge and (except for trophy entries 4 and 5) the ball tier, then cycles the panel colors
@@ -925,8 +969,7 @@ void ClearCeremony_DrawTextPanels(void) {
                                        sClearTextPanel->width, sClearTextPanel->height, &sClearTextPanel->colors);
                 sCupNamePanel->hasSettled = ClearCeremony_StepPanelBounce(sCupNamePanel, 0.25f, 0.0f, 3.0f,
                                                                           0xA3 - (sCupNamePanel->width / 2), 1.7f);
-                UI_DrawGradientTexture(sCupNamePanel->texture, sCupNamePanel->positionX, sCupNamePanel->positionY,
-                                       sCupNamePanel->width, sCupNamePanel->height, &sClearTextPanel->colors);
+                ClearCeremony_DrawCupName(&sClearTextPanel->colors);
 
                 if (gSessionContext.inRound2 == 1) {
                     UI_DrawTextureRgba16(
@@ -991,8 +1034,7 @@ void ClearCeremony_DrawTextPanels(void) {
             case 2:
                 UI_DrawGradientTexture(sClearTextPanel->texture, sClearTextPanel->positionX, sClearTextPanel->positionY,
                                        sClearTextPanel->width, sClearTextPanel->height, sSettledPanelColors);
-                UI_DrawGradientTexture(sCupNamePanel->texture, sCupNamePanel->positionX, sCupNamePanel->positionY,
-                                       sCupNamePanel->width, sCupNamePanel->height, sSettledPanelColors);
+                ClearCeremony_DrawCupName((SpriteColorParams*)sSettledPanelColors);
 
                 if (gSessionContext.inRound2 == 1) {
                     UI_DrawTextureRgba16(
@@ -1348,6 +1390,18 @@ s32 Stage_ShowClearCeremony(void) {
 
     ASSET_LOAD(D_1000000, common_menu1_ui, 0);
     ASSET_LOAD(D_3000000, cup_clear_ui, 0);
+    // PORT: a cleared Nintendo Cup ('97 = rule category 1, '98 = 2, '99 = 3 with its flag; 3 alone is the Poké Cup)
+    sNcJpClearUi = NULL;
+    sNcCupName = NULL;
+    if (Port_NcAvailable() && ((gSessionContext.ruleCategory == 1) || (gSessionContext.ruleCategory == 2) ||
+                               ((gSessionContext.ruleCategory == 3) && Port_NcIs99()))) {
+        if (Port_NcTextIsJapanese()) {
+            sNcJpClearUi = Asset_LoadCompressed((u8*)(uintptr_t)Port_NcJapanRom(NC_JP_CUP_CLEAR_UI_START),
+                                                (u8*)(uintptr_t)Port_NcJapanRom(NC_JP_CUP_CLEAR_UI_END), 0, 0);
+        } else {
+            sNcCupName = Port_NcText(PORT_NC_TEXT_NAME_97 + gSessionContext.ruleCategory - 1);
+        }
+    }
 
     FRAGMENT_LOAD(FRAGMENT_MODEL_CALLBACK_LIBRARY);
 

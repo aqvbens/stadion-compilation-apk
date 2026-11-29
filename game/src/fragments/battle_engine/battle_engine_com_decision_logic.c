@@ -3761,6 +3761,19 @@ s32 BattleAI_MeetsHpBudgetConstraint(BattleAiTeamState* arg0, u8* arg1, u8 arg2,
             var_t0 = 0x32;
             var_a3 = 0x37;
             var_a2 = 0x9B;
+            // PORT: the restored Nintendo Cups pick their COM teams with the Japanese release's limits (the western
+            // code checks Lv 50-55 for all three, so a Lv 30 NC'98 team never fits and the COM's pick loops forever)
+            if (Port_NcAvailable()) {
+                if (arg3 == 2) { // Nintendo Cup '98
+                    var_t0 = 1;
+                    var_a3 = 0x1E;
+                    var_a2 = 0x5A;
+                } else if (arg3 == 3 && Port_NcIs99()) {
+                    var_t0 = 1;
+                    var_a3 = 0x32;
+                    var_a2 = 0x96;
+                }
+            }
             break;
 #endif
 
