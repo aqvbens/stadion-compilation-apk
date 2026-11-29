@@ -133,6 +133,8 @@ const void* Port_NcTrainerFile(uint32_t archiveRaw, int index, uint32_t* size);
 #define PORT_NC_TEXT_DESC_99 5
 #define PORT_NC_TEXT_NO_CHAMPIONS 6
 const char* Port_NcText(int id);
+// Whether the chosen text language is Japanese (the cleared cup's name is then the Japanese ROM's picture)
+int Port_NcTextIsJapanese(void);
 // The cup names in the western message tables, for the Nintendo Cups (NULL: the table's own string)
 const char* Port_NcTableText(uint32_t table, uint32_t index);
 // The backgrounds archive file for a mode's pictures (`file`: the western table's), where the Nintendo Cups differ
