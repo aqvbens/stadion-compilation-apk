@@ -27,6 +27,25 @@ body:
     validations:
       required: true
 
+  - type: dropdown
+    id: ROM
+    attributes:
+      label: ROM
+      description: Your ROM version, as reported on the launcher
+      options:
+        - US 1.0
+        - US Rev 1
+        - US Rev 2
+        - EU 1.0
+        - EU Rev 1
+        - Japan
+        - Spain
+        - Germany
+        - France
+        - Italy
+    validations:
+      required: true
+
   - type: input
     id: version
     attributes:
@@ -48,6 +67,41 @@ body:
         - Don't know
     validations:
       required: true
+
+  - type: dropdown
+    id: GB ROM
+    attributes:
+      label: ROM
+      description: Your Gameboy version, if applicable
+      options:
+        - Pokemon - Blue Version (USA, Europe)
+        - Pokemon - Red Version (USA, Europe)
+        - Pokemon - Yellow Version - Special Pikachu Edition (USA, Europe)
+        - Pokemon - Edicion Roja (Spain)
+        - Pokemon - Edicion Azul (Spain)
+        - Pokemon - Edicion Amarilla - Edicion Especial Pikachu (Spain)
+        - Pocket Monsters - Midori (Japan)
+        - Pocket Monsters - Midori (Japan) (Rev 1)
+        - Pocket Monsters - Aka (Japan)
+        - Pocket Monsters - Aka (Japan) (Rev 1)
+        - Pocket Monsters - Ao (Japan)
+        - Pocket Monsters - Pikachu (Japan)
+        - Pocket Monsters - Pikachu (Japan) (Rev 1)
+        - Pocket Monsters - Pikachu (Japan) (Rev 2)
+        - Pocket Monsters - Pikachu (Japan) (Rev 3)
+        - Pokemon - Rote Edition (Germany)
+        - Pokemon - Blaue Edition (Germany)
+        - Pokemon - Gelbe Edition - Special Pikachu Edition (Germany)
+        - Pokemon - Version Rouge (France)
+        - Pokemon - Version Bleue (France)
+        - Pokemon - Version Jaune - Edition Speciale Pikachu (France)
+        - Pokemon - Versione Rossa (Italy)
+        - Pokemon - Versione Blu (Italy)
+        - Pokemon - Versione Gialla - Speciale Edizione Pikachu (Italy)
+        - Fan Translation
+        - Romhack
+    validations:
+      required: false
 
   - type: textarea
     id: problem
