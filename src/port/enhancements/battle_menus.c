@@ -191,12 +191,12 @@ static char** sDetailText;   // textdata 6: TYPE/, POWER/, ACCURACY/ (the Lab's 
 static char** sTypeText;     // 0x26: the type names
 static char** sMoveDescText; // 0xB: the move descriptions
 
+// Fetched again for every description: each battle opens the text archive anew (Text_InitStringTables, in the
+// battle's memory) and the last one's tables are freed with it, so tables kept from an earlier battle are stale.
 static void LoadTables(void) {
-    if (sMoveDescText == NULL) {
-        sDetailText = Text_GetStringTable(6);
-        sTypeText = Text_GetStringTable(0x26);
-        sMoveDescText = Text_GetStringTable(0xB);
-    }
+    sDetailText = Text_GetStringTable(6);
+    sTypeText = Text_GetStringTable(0x26);
+    sMoveDescText = Text_GetStringTable(0xB);
 }
 
 // The description's lines (the string's own line breaks), copied into `lines`; returns how many.
