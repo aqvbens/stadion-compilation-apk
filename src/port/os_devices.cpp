@@ -1,3 +1,4 @@
+#include "pad_assign.h"
 #include "launcher_reliability.h"
 #include "launcher_files.h"
 #include <unordered_set>
@@ -8,6 +9,7 @@
 #include <port_compat.h>
 
 #include "Engine.h"
+#include "rom_version.h"
 #include "file_io.h"
 #include "interp.h"
 #include "pacing.h"
@@ -129,7 +131,7 @@ bool gFlashBankWriteDirty = false;
 
 std::string FlashPath() {
     const char* p = getenv("PORT_FLASH_FILE");
-    return p ? p : "pokestadium.flash";
+    return p ? p : "stadion.flash";
 }
 
 void FlashLoad() {
@@ -158,6 +160,13 @@ void FlashSave() {
 
 bool IsFlash(OSPiHandle* h) { return h->type == DEVICE_TYPE_FLASH; }
 } // namespace
+
+// The N64 save's file (pokestadium.flash, or PORT_FLASH_FILE): enhancements keep side files beside it.
+extern "C" const char* Port_FlashFilePath(void) {
+    static std::string path;
+    path = FlashPath();
+    return path.c_str();
+}
 
 extern "C" void Port_BeginFlashBankWrite() {
     gFlashBankWrite = true;
@@ -249,11 +258,8 @@ s32 port_osEPiStartDma(OSPiHandle* h, OSIoMesg* mb, s32 direction) {
             }
         }
     } else if (h->type == DEVICE_TYPE_CART && direction == OS_READ) {
-        size_t off = mb->devAddr & 0x0FFFFFFF;
-        if (off < gRom.size()) {
-            size_t n = std::min<size_t>(mb->size, gRom.size() - off);
-            memcpy(mb->dramAddr, gRom.data() + off, n);
-        }
+        // a Rev 2 ROM offset, read from wherever the loaded ROM keeps it (rom_version.cpp)
+        Port_RomRead((uint32_t)(mb->devAddr & 0x0FFFFFFF), mb->dramAddr, mb->size);
     } else if (h->type == DEVICE_TYPE_SRAM) {
         size_t off = mb->devAddr & 0x7FFF;
         size_t n = std::min<size_t>(mb->size, gSram.size() - off);
@@ -264,12 +270,14 @@ s32 port_osEPiStartDma(OSPiHandle* h, OSIoMesg* mb, s32 direction) {
     return 0;
 }
 
-// Big-endian read of the loaded ROM image (replaces direct loads from cartridge address space).
+// Big-endian read of the loaded ROM image (replaces direct loads from cartridge address space). off is a Rev 2 ROM
+// offset (rom_version.cpp).
 u32 port_rom_read_u32(u32 off) {
-    if ((size_t)off + 4 > gRom.size()) {
+    u8 b[4];
+    if (Port_RomRead(off, b, 4) != 4) {
         return 0;
     }
-    return ((u32)gRom[off] << 24) | ((u32)gRom[off + 1] << 16) | ((u32)gRom[off + 2] << 8) | gRom[off + 3];
+    return ((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | b[3];
 }
 
 uintptr_t osVirtualToPhysical(void* p) {
@@ -684,7 +692,9 @@ extern "C" int Port_ControllerBits(void) {
             }
             return b;
         }
-        int b = 1;
+        // the players with a controller (pad_assign.h), and the ones the Controls panel plugged in without one
+        // (the window thread assigns them: the launcher and each frame's controller poll, Engine.cpp)
+        int b = 1 | Port::PadPortBits();
         for (int i = 1; i < 4; i++) {
             std::string key = "gPort.Controller" + std::to_string(i + 1) + ".PluggedIn";
             if (CVarGetInteger(key.c_str(), 0) != 0) b |= 1 << i;

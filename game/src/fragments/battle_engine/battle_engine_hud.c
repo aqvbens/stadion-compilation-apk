@@ -19,6 +19,10 @@
 #include "src/memory.h"
 #include "StadionPort.h"
 
+// X offset of the trainer names in the roster panels. PORT: the Spanish, Italian and European Rev 1 releases move
+// them right (the decomp's VERSION_ES, VERSION_IT and VERSION_EU_REV1).
+#define TRAINER_NAME_X_OFFSET ((PORT_VERSION_ES || PORT_VERSION_IT || PORT_VERSION_EU_REV1) ? 60 : 50)
+
 Vec3f sEndBattleBannerPos;
 
 static StatusConditionLabel sStatusLabelConfigs[] = {
@@ -207,6 +211,20 @@ void Battle_DrawGradientRectWrapper(s32 x, s32 y, s32 width, s32 height, Color_R
 }
 
 void func_84310360(void) {
+}
+
+// PORT: a controller port's menu gradient (the name tags' and menus' colours), for the enhancements' windows
+// (StadionPort.h "Enhancements")
+void BattleHud_PortMenuColors(int port, uint8_t start[3], uint8_t end[3]) {
+    if (port < 0 || port > 3) {
+        port = 0;
+    }
+    start[0] = sPlayerNameTagStartColor[port].r;
+    start[1] = sPlayerNameTagStartColor[port].g;
+    start[2] = sPlayerNameTagStartColor[port].b;
+    end[0] = sPlayerNameTagEndColor[port].r;
+    end[1] = sPlayerNameTagEndColor[port].g;
+    end[2] = sPlayerNameTagEndColor[port].b;
 }
 /*
     Draws the HP Bar and changes it color accordingly
@@ -543,7 +561,8 @@ void BattleHud_DrawParticipantTimer(s16 x, s16 y) {
     s32 color_index;
     s32 timer_string;
 
-    timer_string = ((s32)((sOrderTimer / 30.0f) / 60.0f) * 0x3C) + ((s32)(sOrderTimer / 30.0f) % 60);
+    timer_string = ((s32)((sOrderTimer / NTSC_PAL(30.0f, 25.0f)) / 60.0f) * 0x3C) +
+                   ((s32)(sOrderTimer / NTSC_PAL(30.0f, 25.0f)) % 60);
     if (timer_string >= 11) {
         color_index = 2;
     } else if (timer_string >= 4) {
@@ -568,7 +587,7 @@ void BattleHud_DrawParticipantTimer(s16 x, s16 y) {
 
 void BattleHud_DrawBattleTimer(s16 x, s16 y) {
     char string_buffer[16];
-    f32 time_left = sBattleTimer / 30.0f;
+    f32 time_left = sBattleTimer / NTSC_PAL(30.0f, 25.0f);
     UNUSED s32 pad[2];
 
     Gfx_FillRectWithDisplayState(x, y, 39, 12, 0, 0, 0, 0x5A);
@@ -1401,7 +1420,7 @@ void BattleHud_DrawTeamStatusList(ActivePokemon* pokemon, TeamRoster* team_roste
     Battle_DrawGradientRectWrapper(x + 1, y + 45, 99, 29, &dark_colors[port][2], &light_colors[port][2]);
     Battle_DrawGradientRectWrapper(x + 1, y + 74, 99, 29, &dark_colors[port][3], &light_colors[port][3]);
 
-    BattleHud_DrawPlainText((x - (Font_MeasureTextExtent(1, 0, team_roster->trainerName) / 2)) + 50, y + 3,
+    BattleHud_DrawPlainText((x - (Font_MeasureTextExtent(1, 0, team_roster->trainerName) / 2)) + TRAINER_NAME_X_OFFSET, y + 3,
                             team_roster->trainerName);
 
     if (team_roster->numberOfPokemonBrought > 0) {
@@ -1462,7 +1481,7 @@ void BattleHud_DrawDoublesTeamStatusList(ActivePokemon* pokemon, s16 x, s16 y, s
     Battle_DrawGradientRectWrapper(x + 1, y + 45, 200, 29, &dark_colors[port][2], &light_colors[port][2]);
     Battle_DrawGradientRectWrapper(x + 1, y + 74, 200, 29, &dark_colors[port][3], &light_colors[port][3]);
     trainer_name_text_width = Font_MeasureTextExtent(1, 0, teammate_roster->trainerName) / 2;
-    BattleHud_DrawPlainText((x - trainer_name_text_width) + 50, y + 3, teammate_roster->trainerName);
+    BattleHud_DrawPlainText((x - trainer_name_text_width) + TRAINER_NAME_X_OFFSET, y + 3, teammate_roster->trainerName);
 
     gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 

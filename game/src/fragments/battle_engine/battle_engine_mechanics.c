@@ -1426,7 +1426,13 @@ s32 Battle_CheckMonCanAct(void) {
 
     if ((sBattleUser->disabledMove != 0) && (sBattleUser->disabledMove == sBattleUser->usedMove)) {
         sBattleUser->immobilizedReason &= 0xFFEF;
-        Text_SetStringToken(0x1D, gMoveDisplayInfo[sBattleUser->usedMove - 1].unk_04);
+        // PORT: the Spanish and Italian releases take the move's name from the move name table (VERSION_ES,
+        // VERSION_IT)
+        if (PORT_VERSION_ES || PORT_VERSION_IT) {
+            Text_SetStringToken(0x1D, Text_GetString(NULL, 0, sMoveNameTable, sBattleUser->usedMove - 1));
+        } else {
+            Text_SetStringToken(0x1D, gMoveDisplayInfo[sBattleUser->usedMove - 1].unk_04);
+        }
         Battle_QueueMessage(sBattleMessageQueues->buffer[1], 0xF);
         sBattleScene.scene->moveEffectKind = MOVE_PRESENTATION_UNABLE_TO_ACT;
         return 0;
@@ -1507,14 +1513,25 @@ s32 Battle_CheckMonCanAct(void) {
 /* Resolve the current action through move selection, hit/damage checks and effect dispatch. */
 void ProcessBattleTurn(void) {
     s8 sp2C[12];
+    s32 port_can_act;
 
+    // PORT: harder Vs. Mewtwo's skipped second action ("MEWTWO is watching ... carefully!")
+    if (PortEnh_MewtwoPassAction()) {
+        return;
+    }
     if (sBattleUser->usedMove != 0xFF) {
         sBattleMoveFailed = 0;
         D_843C4DB5 = 0;
         D_843C4DA9 = 0;
         D_843C4DB3 = 0xA;
 
-        switch (Battle_CheckMonCanAct()) {
+        port_can_act = Battle_CheckMonCanAct();
+        // PORT: arm the summary bars only for a new move attempt, before hit/failure resolution. Other results
+        // are inability to act or continuations of moves already attempted on a previous turn.
+        if (port_can_act == 2 || port_can_act == 3) {
+            PortEnh_MoveAttempted();
+        }
+        switch (port_can_act) {
             case 2:
                 Battle_LoadMoveCache();
                 if (sBattleUser->immobilizedReason & 0x10) {
@@ -1542,6 +1559,11 @@ void ProcessBattleTurn(void) {
                         sBattleDamage = 0;
                     }
 
+                    BattleEffect_ExecuteMoveEffect();
+                    return;
+                }
+                // PORT: Heal Bell (harder Vs. Mewtwo) is a status move too (src/port/enhancements/heal_bell.c)
+                if (sBattleUser->moveCache.effect == PORT_EFFECT_HEAL_BELL) {
                     BattleEffect_ExecuteMoveEffect();
                     return;
                 }
@@ -1933,11 +1955,16 @@ void Battle_ResolveMonAction(void) {
     sBattleUser = sp1C;
     sBattleTarget = sp18;
     ProcessBattleTurn();
-    Battle_ApplyResidualEffects();
+    // PORT: in harder Vs. Mewtwo's Round 2, Mewtwo takes residual damage after its second action, not its first
+    if (!PortEnh_MewtwoSkipResidual()) {
+        Battle_ApplyResidualEffects();
+    }
+    PortEnh_MewtwoActionResolved();
 
     if (D_84390288 == 0) {
         Battle_CheckFaintAfterMove();
     }
+    PortEnh_HealBellResolved(); // PORT: Heal Bell's presentation stand-in (src/port/enhancements/heal_bell.c)
     Port_XcheckBattleEvent("resolved");
 }
 

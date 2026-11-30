@@ -373,6 +373,15 @@ void* Asset_LoadCompressed(u8* romStart, u8* romEnd, s32 arg2, s32 arg3) {
     UNUSED s32 pad;
     int side;
 
+#ifdef PORT_STATIC_FRAGMENTS
+    // PORT: read the whole asset in the loaded ROM's own offsets (src/port/rom_version.h), so one that is bigger
+    // there than in Rev 2 is read, and sized, whole
+    {
+        u32 rawEnd = Port_RomRangeEndToRaw((u32)(uintptr_t)romStart, (u32)(uintptr_t)romEnd);
+        romStart = (u8*)(uintptr_t)Port_RomToRaw((u32)(uintptr_t)romStart);
+        romEnd = (u8*)(uintptr_t)rawEnd;
+    }
+#endif
     side = (arg2 == 0) ? MEMORY_POOL_RIGHT : MEMORY_POOL_LEFT;
     addr = main_pool_alloc(0x18, side);
 
@@ -932,7 +941,7 @@ void* Port_ResolveCode(uintptr_t addr) {
             }
         }
     }
-    // Fragment 31 (particle_data_library) starts with a table of trampolines ("j target; nop") that ROM data uses as
+    // Fragment 31 (model_callback_library) starts with a table of trampolines ("j target; nop") that ROM data uses as
     // stable entry points into other fragments (e.g. 0x810001D0 -> ParticleGfx_GraphNodeBuildDescriptorMaterialList,
     // the arena floor's material callback). Follow a jump at the address to its target.
     if (addr >= 0x81000000 && addr < 0x90000000 && depth < 4) {
@@ -944,6 +953,12 @@ void* Port_ResolveCode(uintptr_t addr) {
                 // (all 60 targets read their callback data ROM-aware: big-endian records with 32-bit addresses)
                 u32 target = (u32)((addr & 0xF0000000) | ((insn & 0x03FFFFFF) << 2));
                 void* fn;
+                // the image is the loaded ROM's code: on a 1.0 or Rev 1 ROM the target is that version's link address
+                if (target >= 0x81000000 && target < 0x90000000) {
+                    target = Port_RomCodeAddrToGame(sPortSlotRom[((target & 0x0FF00000) >> 20) - 0x10], target);
+                } else {
+                    target = Port_RomCodeAddrToGame(0, target);
+                }
                 depth++;
                 fn = Port_ResolveCode(target);
                 depth--;
@@ -1009,6 +1024,14 @@ BinArchive* BinArchive_Open(u8* romStart, u8* romEnd, s32 arg2, s32 arg3) {
     u32 sp28_2;
     u16* newaddr;
 
+#ifdef PORT_STATIC_FRAGMENTS
+    // PORT: the archive's files are read at its start plus their offsets, in the loaded ROM's own offsets
+    // (src/port/rom_version.h): a translated archive's later files lie past the Rev 2 archive's end
+    if (romEnd != NULL) {
+        romEnd = (u8*)(uintptr_t)Port_RomRangeEndToRaw((u32)(uintptr_t)romStart, (u32)(uintptr_t)romEnd);
+    }
+    romStart = (u8*)(uintptr_t)Port_RomToRaw((u32)(uintptr_t)romStart);
+#endif
     switch (arg2) {
         case 0:
             newaddr = Asset_LoadCompressed(romStart, romEnd, 0, 0);
@@ -1119,8 +1142,14 @@ void BinArchive_Free(void* arg0) {
 
 Fragment* BinArchive_LoadFileFromRom(BinArchive* arg0, BinArchiveFile* arg1) {
     u8* temp_a0 = arg0->unk_04 + arg1->offset;
+    u32 start, size = arg1->size;
 
-    return Asset_LoadCompressed(temp_a0, arg1->size + temp_a0, 0, 0);
+    // PORT: restored content (Jynx's colour) may take this file from another release's ROM
+    if (Port_RestoredArchiveFile((u32)(uintptr_t)arg0->unk_04,
+                                 (s32)(arg1 - (BinArchiveFile*)((u8*)arg0 + sizeof(BinArchive))), &start, &size)) {
+        temp_a0 = (u8*)(uintptr_t)start;
+    }
+    return Asset_LoadCompressed(temp_a0, size + temp_a0, 0, 0);
 }
 
 void* BinArchive_LoadFileBuffered(BinArchive* arg0, BinArchiveFile* arg1) {
@@ -1144,6 +1173,20 @@ void* BinArchive_GetFile(BinArchive* archive, s32 file_number) {
                 (void*)archive, file_number, archive->unk_00, archive->unk_02, archive->num_files, archive->unk_04,
                 sp18->offset, sp18->size, sp18->unk_08);
     if (file_number < archive->num_files) {
+        // PORT: the Nintendo Cups (restored content) take some trainer archive files from a Japanese ROM: a fresh
+        // copy each time, in the western layout (src/port/nintendo_cup.cpp). Only ROM-addressed archives (0x80 = by LBA)
+        if (!(archive->unk_00 & (0x80 | 1))) {
+            u32 nc_size;
+            const void* nc = Port_NcTrainerFile((u32)(uintptr_t)archive->unk_04, file_number, &nc_size);
+
+            if (nc != NULL) {
+                var_a2 = main_pool_alloc(nc_size, 0);
+                if (var_a2 != NULL) {
+                    memcpy(var_a2, nc, nc_size);
+                }
+                return var_a2;
+            }
+        }
         if (archive->unk_00 & 1) {
             var_a2 = (u8*)archive + sp18->offset;
             if (PORT_GETENV_ONCE("PORT_DUMP_FRAGS")) {

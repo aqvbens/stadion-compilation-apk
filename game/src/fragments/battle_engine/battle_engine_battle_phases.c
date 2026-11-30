@@ -419,6 +419,7 @@ void Battle_StartTurn(void) {
     if ((runtime->usedMove & 0xF0) == 0xF0) {
         sBattleScene.scene->actingSide = !sBattleScene.scene->actingSide;
     }
+    PortEnh_TurnOrder(sBattleScene.scene->actingSide); // PORT: speed estimate from the turn order (enhancements)
 
     if (sActivePokemon[0]->teamRoster->isHuman & 2) {
         if (sBattleScene.scene->actingSide == 0) {
@@ -453,6 +454,7 @@ void BattleScene_InitializeSwitchActions(void) {
     BattleScene_SetCameraSubstate(1, 1);
 
     side = sBattleScene.scene->actingSide;
+    PortEnh_TurnOrder(-1); // PORT: a switch turn: the other side's move, no speed estimate (enhancements)
 
     if ((state1->replacementState == REPLACEMENT_VOLUNTARY_SWITCH) ||
         (state1->replacementState == REPLACEMENT_INVOLUNTARY_SWITCH)) {
@@ -599,6 +601,15 @@ void BattleScene_CleanupActionAndAdvance(void) {
     BattleMonRuntime* other_pokemon_state;
     ActivePokemonState* acting_pokemon_runtime;
 
+    // PORT: harder Vs. Mewtwo's second action in Round 2, before the turn moves on (harder_mewtwo.c)
+    if (PortEnh_MewtwoActAgainPending()) {
+        BattleAnim_ClearRockThrowingMoveFlag(sActivePokemon[sBattleScene.scene->actingSide]);
+        Audio_FadeAndClearStoredSounds();
+        BattleScene_ResetModelReloadStep();
+        if (PortEnh_MewtwoActAgain()) {
+            return;
+        }
+    }
     if (sBattleScene.scene->actionPass == BATTLE_ACTION_FIRST) {
         BattleAnim_ClearRockThrowingMoveFlag(sActivePokemon[sBattleScene.scene->actingSide]);
         Audio_FadeAndClearStoredSounds();
@@ -668,6 +679,15 @@ s32 BattleScene_HandleFaintStatusCompletion(void) {
 }
 
 void BattleScene_CompleteActionPhase(void) {
+    // PORT: harder Vs. Mewtwo's second action in Round 2, before the turn moves on (harder_mewtwo.c)
+    if (PortEnh_MewtwoActAgainPending()) {
+        BattleAnim_ClearRockThrowingMoveFlag(sActivePokemon[sBattleScene.scene->actingSide]);
+        Audio_FadeAndClearStoredSounds();
+        BattleScene_ResetModelReloadStep();
+        if (PortEnh_MewtwoActAgain()) {
+            return;
+        }
+    }
     if ((sBattleScene.scene->actionPass == BATTLE_ACTION_FIRST) &&
         ((sNonActingPokemon->state.runtime.usedMove & 0xF0) != 0xF0)) {
         BattleAnim_ClearRockThrowingMoveFlag(sActivePokemon[sBattleScene.scene->actingSide]);
@@ -1499,6 +1519,7 @@ void BattleScene_ActionSetupCameraStep(CameraNode* camera) {
             // take game frames longer (DMA); PORT_XCHECK_LOAD_WAIT makes the port wait as long
             if ((BattleAnim_TryRegisterAssetTables(sActingPokemon) != 0) && !Port_XcheckLoadWait()) {
                 sMultihitEffectCountdown = sMultihitCountdown = sMultihitCount;
+                PortEnh_MoveStart(); // PORT: the move is shown: reveal it on the summary bars (enhancements)
                 BattleBox_Open(0);
                 BattleScene_ResetCameraFrameCounter();
                 sBattleScene.scene->phaseSubstep += 1;
@@ -2001,7 +2022,9 @@ void BattleScene_PresentDisable(CameraNode* camera) {
 
 void BattleScene_RunActionEffectHpTransition(CameraNode* camera) {
     BattleMonRuntime* target_runtime = &sNonActingPokemon->state.runtime;
+#if !defined(VERSION_JP)
     UNUSED s32 pad;
+#endif
     s32 camera_settled;
     s32 framing_settled;
     s32 hold_frames;
@@ -2391,7 +2414,10 @@ void BattleScene_PhaseSelfTargetMove(CameraNode* camera) {
                 BattleBox_Open(15);
             }
 
-            if (Battle_IsRowAnimationSettled(sActingPokemon, 60) != 0) {
+            // PORT: and Heal Bell's bell has rung out (src/port/enhancements/heal_bell.c; it keeps the settle, which
+            // is a single frame of the row's animation, until then)
+            if (PortEnh_HealBellSettled(Battle_IsRowAnimationSettled(sActingPokemon, 60))) {
+                PortEnh_HealBellReset();
                 BattleScene_ResetCameraFrameCounter();
                 sBattleScene.scene->phaseStep++;
             }
@@ -3018,7 +3044,9 @@ void BattleScene_PhaseConfusionSelfHit(CameraNode* camera) {
 
         case CONFUSION_HIT_STEP_START_HIT:
             BattleScene_ResetModelReloadStep();
+#if !defined(VERSION_JP)
             BattleScene_ClearStateTickCallbacks();
+#endif
             BattleScene_EnterStateRow(sActingPokemon, 0xF);
             BattleScene_SelectCameraShot(sActingPokemon, camera, TARGET_CAMERA_CLOSE);
             BattleScene_SetDamageShakeAmplitude(sActingPokemon);

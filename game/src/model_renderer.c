@@ -16,6 +16,7 @@
 #include "hal_libc.h"
 #include "src/geo_render.h"
 #include "StadionPort.h"
+#include <hippodrome/hue_choice.h>
 
 // Display roots: GeoNode_CreateContainer nodes that DisplayObjects are appended under.
 GraphNode D_800AC840;
@@ -206,14 +207,19 @@ arg1_func_80010CA8* Model_ComputeNicknameColorVariant(arg1_func_80010CA8* arg0, 
             var_a0 += 0; // FAKE: preserves the matching checksum loop.
         }
 
+#if defined(VERSION_JP)
+        var_v1 = arg1->unk_40;
+#else
         var_v1 = arg1->unk_3B;
+#endif
         while (*var_v1) {
             var_a0 += *var_v1++ & 0xFF;
             var_a0 += 0; // FAKE: preserves the matching checksum loop.
         }
 
-        sp34.unk_00 = ((((sp30->unk_12 - sp30->unk_10) << 6) * var_a0) / 255) + (sp30->unk_10 << 6);
+        sp34.unk_00 = hu_hue_nickname_shift(var_a0, sp30->unk_10, sp30->unk_12);
     }
+    sp34.unk_00 = PortEnh_HueShift(arg1, sp34.unk_00); // PORT: the player's hue choice (an enhancement, on by default)
 
     if (PORT_GETENV_ONCE("PORT_TRACE_VARIANT")) {
         fprintf(stderr,
@@ -232,8 +238,14 @@ void Model_ComputeNicknameColorVariantFromRecord(arg1_func_80010CA8* arg0, unk_f
     stack.unk_0E = arg1->unk_02;
 
     _bcopy(arg1->unk_04, stack.nickname, 0x10);
+#if defined(VERSION_JP)
+    _bcopy(arg1->unk_14, stack.unk_40, 0x10);
+#else
     _bcopy(arg1->unk_14, stack.unk_3B, 0x10);
+#endif
+    PortEnh_HueBypass(1); // PORT: a record keeps no DVs, so no hue choice applies to it
     Model_ComputeNicknameColorVariant(arg0, &stack);
+    PortEnh_HueBypass(0);
 }
 
 void Trainer_RequestPokeIcon(BattleSessionTeams* arg0) {
@@ -247,7 +259,11 @@ void Trainer_RequestPokeIcon(BattleSessionTeams* arg0) {
         temp_a1 = arg0->unk_04;
         if ((temp_a1 != NULL) && (sp2A == arg0->unk_04->species.id)) {
             Model_ComputeNicknameColorVariant(&sp2C, (BattleMon*)arg0->unk_04);
+#if defined(VERSION_JP)
+            if ((sp2A == 0x19) && (arg0->unk_04->unk_3C & 0x80)) {
+#else
             if ((sp2A == 0x19) && (arg0->unk_04->unk_52 & 0x80)) {
+#endif
                 sp2A = 0x99;
             }
         }

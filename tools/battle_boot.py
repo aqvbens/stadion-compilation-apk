@@ -23,6 +23,7 @@ The case file (DIR/case.txt) is written from:
   --think N                          game frames a scripted side's menu is shown before its choice (default 20)
   --turns N                          stop after N turns (default: when the battle ends)
   --nomusic                          no battle music / announcer
+  --round2                           the battle is Round 2's (harder Vs. Mewtwo: Mewtwo acts twice a turn)
 Outputs (all into DIR):
   --frames-every N                   every N-th battle game frame as frames/f_<n>.ppm (n: frame since the start; 0: none, default 0)
   --res WxH                          size of those frames (default 640x480)
@@ -31,7 +32,7 @@ Outputs (all into DIR):
   --camlog / --partlog               DIR/cam.txt (camera per frame) / DIR/part.txt (drawn particles)
   --anim [--anim-frames N]           DIR/anim/m<k>_<move>/f_<n>.ppm: 160x120 frames of each move animation (xcheck)
   --twice                            run a second time into DIR_b and compare every output (determinism check)
-Needs the built port (--bin, default build-macos/pokestadium or build/pokestadium) and the ROM (--rom or $ROM). One game
+Needs the built port (--bin, default build-macos/stadion or build/stadion) and the ROM (--rom or $ROM). One game
 instance runs at a time; the window is hidden.
 """
 import hashlib, os, shutil, subprocess, sys, time
@@ -45,7 +46,7 @@ ROM = os.environ.get("ROM", "/Users/michael/Downloads/romis/Pokemon Stadium (USA
 VALUE_OPTIONS = {"--out", "--case", "--p1", "--p2", "--level", "--moves", "--moves2", "--act1", "--act2", "--hp1", "--hp2",
                  "--status1", "--status2", "--arena", "--seed", "--intro", "--think", "--turns", "--frames-every", "--res",
                  "--max-frames", "--anim-frames", "--bin", "--rom", "--name1", "--name2", "--mode", "--known1", "--known2", "--level1", "--level2"}
-FLAGS = {"--nomusic", "--trace", "--camlog", "--partlog", "--anim", "--twice", "--help"}
+FLAGS = {"--nomusic", "--round2", "--trace", "--camlog", "--partlog", "--anim", "--twice", "--help"}
 
 
 def ints(text):
@@ -56,6 +57,8 @@ def case_text(a):
     lines = ["# written by tools/battle_boot.py"]
     if "--arena" in a:
         lines.append("arena %d" % int(a["--arena"]))
+    if "--round2" in a:
+        lines.append("round2 1")
     lines.append("seed %d" % int(a.get("--seed", 1)))
     lines.append("intro %d" % int(a.get("--intro", 1)))
     if "--think" in a:
@@ -109,8 +112,8 @@ def run(out, a):
     home = os.path.join(out, "home")
     os.makedirs(home, exist_ok=True)
     binary = os.path.abspath(a.get("--bin") or next(
-        (p for p in (os.path.join(ROOT, "build-macos", "pokestadium"), os.path.join(ROOT, "build", "pokestadium"))
-         if os.path.exists(p)), os.path.join(ROOT, "build", "pokestadium")))
+        (p for p in (os.path.join(ROOT, "build-macos", "stadion"), os.path.join(ROOT, "build", "stadion"))
+         if os.path.exists(p)), os.path.join(ROOT, "build", "stadion")))
     env = dict(os.environ, PORT_HIDDEN_WINDOW="1", PORT_SPEED="max", PORT_INTERPOLATE="0", PORT_BATTLE=case,
                SHIP_HOME=home)  # (an own home: the window size and settings of this run only)
     # the options of this run alone, not the caller's environment

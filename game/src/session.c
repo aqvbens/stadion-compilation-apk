@@ -1,4 +1,5 @@
 #include "session.h"
+#include "StadionPort.h"
 #include "src/gb_data.h"
 #include "src/pokemon_stats.h"
 #include "src/save_data.h"
@@ -22,7 +23,7 @@ void Team_ClearTrainerSlot(BattleSessionTeams* arg0) {
     arg0->tagTeamMember[1] = 0;
     arg0->assetIsBusy = 0;
     arg0->unk_20 = 0;
-    arg0->unk_1E = 0;
+    arg0->winCount = 0;
 }
 
 void Session_SetMode(s32 arg0, s32 arg1, s32 arg2) {
@@ -36,6 +37,9 @@ void Session_SetMode(s32 arg0, s32 arg1, s32 arg2) {
     gSessionContext.ruleCategory = arg1;
     gSessionContext.modeSelection = arg2;
     gSessionContext.roundOrDemoId = 1;
+    // PORT: mode 3 is the Poké Cup until whoever chose Nintendo Cup '99 says otherwise (restored content)
+    Port_NcSet99(0);
+    Port_NcSetMode(arg0);
 
     gSessionContext.timeLimitsEnabled = 0;
     gSessionContext.battleLimitMinutes = 0;
@@ -74,7 +78,7 @@ void Team_ResetOpponentHistory(void) {
 }
 
 /* Allocate a trainer slot and initialize its controller, name, and player label.
- * The player label is drawn by BattlePrep_DrawTrainerStatusIcon.
+ * The player label is drawn by BattlePrep_RenderTrainerPortrait.
  * //@src/fragments/battle_prep/battle_prep_394120.c
  */
 TeamRoster* Trainer_Create(s32 port, UNUSED s16 arg1, char* trainer_name, char* player_label) {
@@ -520,6 +524,7 @@ void Team_LoadOpponentPreset(void) {
     }
 
     main_pool_pop_state('RIVL');
+    PortEnh_TmTrainerLoaded(); // PORT: trainer memory (an enhancement, on by default) keeps its name and team
 }
 
 void Team_BuildQuickBattleTeams(s16 arg0) {
@@ -546,6 +551,15 @@ void Team_BuildQuickBattleTeams(s16 arg0) {
 
     D_80075684 ^= 1;
 
+    // PORT: Stat Exp difficulty (an enhancement, Vanilla by default): Battle Now's preset teams of the human sides are
+    // rentals
+    if (gSessionContext.battleSides[0].tagTeamMember[0]->isHuman == 1) {
+        PortEnh_StatExpRoster(gSessionContext.battleSides[0].tagTeamMember[0], 0);
+    }
+    if (gSessionContext.battleSides[1].tagTeamMember[0]->isHuman == 1) {
+        PortEnh_StatExpRoster(gSessionContext.battleSides[1].tagTeamMember[0], 0);
+    }
+
     main_pool_pop_state('RIVL');
 }
 
@@ -553,17 +567,20 @@ void Session_SaveContinueData(void) {
     SessionContinueData sp20;
     ExtendedRosterInfo* sp1C = gSessionContext.battleSides[0].tagTeamMember[0]->rosterInfo;
 
-    sp20.unk_00 = gSessionContext.mode;
-    sp20.unk_01 = gSessionContext.modeSelection;
-    sp20.unk_02 = gSessionContext.roundOrDemoId;
-    sp20.unk_04 = gSessionContext.continueCount;
-    sp20.unk_03 = gSessionContext.inRound2;
+    sp20.sessionMode = gSessionContext.mode;
+    sp20.cupOrGymIndex = gSessionContext.modeSelection;
+    sp20.trainerIndex = gSessionContext.roundOrDemoId;
+    sp20.continueCount = gSessionContext.continueCount;
+    sp20.inRound2 = gSessionContext.inRound2;
 
     sp20.unk_0D = gSessionContext.gbStarterChoice;
     sp20.unk_0E = gSessionContext.battleSides[0].tagTeamMember[0]->unk_018;
 
     _bcopy(gSessionContext.opponentHistory[0], &sp20.unk_05, 8);
     Text_TranscodeNameWrapper(sp20.unk_10, gSessionContext.battleSides[0].tagTeamMember[0]->trainerName);
+    // PORT: a suspended Nintendo Cup '99 keeps that in the record's last byte, past the trainer's name (restored
+    // content; the western game never reads it)
+    sp20.unk_10[sizeof(sp20.unk_10) - 1] = Port_NcIs99() ? SESSION_CONTINUE_NC99 : 0;
     Session_SaveContinueRecord(&sp20, sp1C->battleMon, sp1C->numberOfPokemonCanBePicked);
     Save_CommitTypedRecord(0x15, 0);
 }
@@ -578,12 +595,14 @@ s32 Session_LoadContinueData(void) {
 
     temp_v0 = Session_LoadContinueRecord(&sp250, sp58);
     if (temp_v0 != -1) {
-        Session_SetMode(sp250.unk_00, sp250.unk_00, sp250.unk_01);
+        Session_SetMode(sp250.sessionMode, sp250.sessionMode, sp250.cupOrGymIndex);
+        // PORT: a suspended Nintendo Cup '99 (Session_SaveContinueData)
+        Port_NcSet99((sp250.sessionMode == 3) && ((u8)sp250.unk_10[sizeof(sp250.unk_10) - 1] == SESSION_CONTINUE_NC99));
 
         _bcopy(sp250.unk_05, gSessionContext.opponentHistory[0], 8);
-        gSessionContext.roundOrDemoId = sp250.unk_02;
-        gSessionContext.continueCount = sp250.unk_04;
-        gSessionContext.inRound2 = sp250.unk_03;
+        gSessionContext.roundOrDemoId = sp250.trainerIndex;
+        gSessionContext.continueCount = sp250.continueCount;
+        gSessionContext.inRound2 = sp250.inRound2;
         gSessionContext.gbStarterChoice = sp250.unk_0D;
         tmp = sp250.unk_0E;
 

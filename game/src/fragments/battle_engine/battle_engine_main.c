@@ -524,11 +524,11 @@ s32 BattleScene_UpdateFrame(s32 fade_mode) {
     Battle_UpdateFaintBatches();
 
     if (battle_result == 1) {
-        sBattleSides[0].unk_1C = 1;
+        sBattleSides[0].wonBattle = 1;
     }
 
     if (battle_result == 2) {
-        sBattleSides[1].unk_1C = 1;
+        sBattleSides[1].wonBattle = 1;
     }
 
     return battle_result;
@@ -704,7 +704,7 @@ void BattleScene_InitializeParticipantPresentation(BattleSessionTeams* side, unk
 
     side->unk_18 = model->nodes[0];
     side->uniqueStatusFlags |= 0xA0;
-    side->unk_1C = 0;
+    side->wonBattle = 0;
     side->displayModel = first_trainer->pokemonPicked[0].species.id;
     side->unk_04 = first_trainer->pokemonPicked;
     Trainer_RequestPokeIcon(side);
@@ -727,8 +727,10 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
 
     if (gSessionContext.mode == 0x11) {
         Font_Init(4, 0);
+#if !defined(VERSION_JP)
     } else if (gSessionContext.mode == SESSION_MODE_ATTRACT_DEMO_BATTLE) {
         Font_Init(7, 0);
+#endif
     } else {
         Font_Init(3, 0);
     }
@@ -748,7 +750,7 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     sSide1PokemonThumbnailImage = sSide1PokemonThumbnail->img_p;
     sSide2PokemonThumbnailImage = sSide2PokemonThumbnail->img_p;
 
-    FRAGMENT_LOAD(FRAGMENT_PARTICLE_DATA_LIBRARY);
+    FRAGMENT_LOAD(FRAGMENT_MODEL_CALLBACK_LIBRARY);
     ASSET_LOAD(D_1000000, common_menu1_ui, 0);
     ASSET_LOAD(D_3000000, battle_ui, 0);
 
@@ -789,9 +791,11 @@ void BattleScene_Init(unk_func_80007444* stage_context) {
     sStageBackdrop = (void*)Port_CallBlobEntry(arena_entry, 2, 0);
 
     model = Model_LoadByArchiveIndex(0x9A);
+    PortEnh_StatExpBattleTeams(); // PORT: Stat Exp difficulty (an enhancement, Vanilla by default) on the COM teams
     Battle_SelectComRoster();
     BattleScene_InitializeParticipantPresentation(&sBattleSides[0], model);
     BattleScene_InitializeParticipantPresentation(&sBattleSides[1], model);
+    PortEnh_BattleBegin(); // PORT: the enhancements (StadionPort.h), all on by default
 
     Battle_ResetFaintBatches();
     GeoNode_CreateCamera(NULL, &sStageCamera, 0, 0, 0x140, 0xF0);
@@ -869,7 +873,8 @@ s32 Battle_Main(s32 arg0, SessionContext* arg1) {
 
     main_pool_push_state('BATL');
 
-    Gfx_InitDisplayListBuffers(0x20000, 0);
+    // PORT: + room for the summary bars' card models (including model_callback_library effects)
+    Gfx_InitDisplayListBuffers(0x20000 + PortEnh_BattleDisplayListRoom(), 0);
     stage_context = StageContext_Allocate(0, 1, 3, 1, 2, 1);
     BattleScene_Init(stage_context);
     StageContext_Activate(stage_context);

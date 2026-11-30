@@ -1,4 +1,4 @@
-// Web build page logic (web/index.html): loads the game (pokestadium.js/.wasm, built by tools/build_web.sh), keeps the
+// Web build page logic (web/index.html): loads the game (stadion.js/.wasm, built by tools/build_web.sh), keeps the
 // player's own ROM and the saves in the browser, and starts the game on the canvas.
 //
 // Nothing of the game is on the server: the ROM is picked here, checked (SHA-1) and kept in the browser's storage
@@ -6,13 +6,24 @@
 // with /data as its folder (the desktop build's app folder: config, saves/stadium.flash, logs).
 "use strict";
 
-const ROM_SHA1 = "ed7bef5a306f88c0a6e96b15e71fee2ef32058f3"; // Pokemon Stadium (USA), big-endian (.z64)
+// the accepted Pokemon Stadium dumps, big-endian (.z64): USA 1.0, Rev 1, Rev 2 (src/port/rom_check.h)
+const ROM_SHA1S = [
+  "ed7bef5a306f88c0a6e96b15e71fee2ef32058f3",
+  "488bb6d112427823d77fcecdd9297fd86875263d",
+  "0d3b1d740c6ee6da6923550bf24ad827262fd8c0",
+  "6f26e3c8b35c3232058375e30d19665facb23123", // Europe 1.0
+  "9470f899ad0107677b7dfd24e1dd567723a5f84f", // Europe Rev 1
+  "4f7267ccaba4a8a9b0ae2cb89e191bc69b153ddc", // France
+  "6a25903e733f071e7d6ea54529b7fd60b760cda3", // Germany
+  "f39911ad0bedccc3e44d4338507c73bfa97856bf", // Spain
+  "db5f2797c377fa8957b97465fc5738d6999ff240", // Italy
+];
 const DATA = "/data";
 const ROM_PATH = DATA + "/rom/stadium.z64";
 const SAVE_PATH = DATA + "/saves/stadium.flash";
 const GB_DIR = DATA + "/gb";
 // the game's files; tools/build_web.sh puts their versioned names (name.<hash>.ext) here, so browsers can cache them
-const FILES = { js: "pokestadium.js", wasm: "pokestadium.wasm", o2r: "pokestadium.o2r" };
+const FILES = { js: "stadion.js", wasm: "stadion.wasm", o2r: "stadion.o2r" };
 
 const $ = (id) => document.getElementById(id);
 const statusLine = $("status");
@@ -123,7 +134,7 @@ async function pickRom() {
   setStatus("Checking the ROM…");
   const rom = toZ64(f.bytes);
   const hash = await sha1Hex(rom);
-  if (hash !== ROM_SHA1) {
+  if (!ROM_SHA1S.includes(hash)) {
     setStatus(`This is not Pokémon Stadium (USA): SHA-1 ${hash}.`, true);
     return;
   }
@@ -221,7 +232,7 @@ function showFullscreenButton() {
 var Module = {
   canvas: $("canvas"),
   onSaveWritten: () => scheduleSaveSync(),
-  locateFile: (path) => (path === "pokestadium.wasm" ? FILES.wasm : path),
+  locateFile: (path) => (path === "stadion.wasm" ? FILES.wasm : path),
   print: (text) => console.log(text),
   printErr: (text) => console.warn(text),
   setStatus: (text) => { if (text && !started) setStatus(text); },
@@ -239,7 +250,7 @@ var Module = {
     await sync(true);
     // the port's own resources (shaders, fonts): fetched every time, next to the game
     const o2r = await fetch(FILES.o2r).then((r) => r.arrayBuffer());
-    Module.FS.writeFile(DATA + "/pokestadium.o2r", new Uint8Array(o2r));
+    Module.FS.writeFile(DATA + "/stadion.o2r", new Uint8Array(o2r));
     showMenu();
   },
 };

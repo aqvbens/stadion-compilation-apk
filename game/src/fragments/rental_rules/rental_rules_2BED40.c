@@ -10,6 +10,7 @@
 #include "src/controller.h"
 #include "src/memory.h"
 #include "src/stage_loader.h"
+#include "StadionPort.h" // PORT: PORT_SEGSYM (textures the European releases moved)
 
 static s16 D_83003C80;
 static s16 D_83003C82;
@@ -121,7 +122,7 @@ void RentalRules_LoadBackgroundArchive(void) {
                 D_83003C8C = BinArchive_GetFile(D_83003C88, 0x10);
             }
         } else {
-            D_83003C8C = BinArchive_GetFile(D_83003C88, D_830039C8[gSessionContext.mode]);
+            D_83003C8C = BinArchive_GetFile(D_83003C88, Port_NcBackgroundFile(gSessionContext.mode, D_830039C8[gSessionContext.mode]));
         }
     }
 }
@@ -165,6 +166,22 @@ s16* RentalRules_GetRuleIdList(SessionContext* session_context) {
             break;
 
         case 3:
+            if (Port_NcIs99()) {
+                // PORT: Nintendo Cup '99 (restored content): the Japanese release's lists, packed after the '98
+                // free battle list
+                switch (session_context->mode) {
+                    case 3:
+                        var_v1 = &D_83003A38[8];
+                        break;
+                    case 10:
+                        var_v1 = &D_83003A38[18];
+                        break;
+                    case 0:
+                        var_v1 = &D_83003A38[28];
+                        break;
+                }
+                break;
+            }
             switch (session_context->mode) {
                 case 3:
                     var_v1 = D_830039D4;
@@ -491,8 +508,8 @@ void RentalRules_DrawHeaderBanner(void) {
     } else {
         gSPDisplayList(gDisplayListHead++, gUiEnvTintTextureDL);
 
-        Gfx_DrawTextureRgba16(48, var_s1 - 8, 48, 24, gPokeBallIconTop, 48, 0);
-        Gfx_DrawTextureRgba16(48, var_s1 + 0x10, 48, 24, gPokeBallIconBottom, 48, 0);
+        Gfx_DrawTextureRgba16(48, var_s1 - 8, 48, 24, PORT_SEGSYM(gPokeBallIconTop), 48, 0);
+        Gfx_DrawTextureRgba16(48, var_s1 + 0x10, 48, 24, PORT_SEGSYM(gPokeBallIconBottom), 48, 0);
 
         gSPDisplayList(gDisplayListHead++, gUiRestoreTextureDL);
 
@@ -695,6 +712,10 @@ void RentalRules_LoadDescriptionStrings(void) {
                 D_83003DE0.unk_00[i] = Text_GetString(NULL, 0, sBattleModeLabels, var_s2 + 35);
                 var_s2++;
                 break;
+        }
+        if ((i == 13) && Port_NcAvailable()) {
+            // PORT: the Nintendo Cup '99 rule the western releases left as "!no use!" (restored content)
+            D_83003DE0.unk_00[i] = (char*)Port_NcText(PORT_NC_TEXT_NO_CHAMPIONS);
         }
     }
 }

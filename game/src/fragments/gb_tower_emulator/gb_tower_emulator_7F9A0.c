@@ -245,17 +245,47 @@ const u32 sDmgRenderMicrocodeData[0x2C] = {
 };
 // "Loading..." and "Saving...", stored reversed and offset: character i of a
 // string is byte[start + count - i] - i - 0x3D.
+#if defined(VERSION_IT)
+const u8 sLoadingSavingText[0x18] = {
+    0x73, 0x72, 0x71, 0xA3, 0xA4, 0xA9, 0xB1, 0x9F, 0x80, 0x78, 0x77, 0x76,
+    0xB6, 0xAF, 0xAC, 0xAB, 0xA4, 0xB6, 0xA2, 0xB6, 0xAB, 0x9F, 0x90, 0x00,
+};
+#elif defined(VERSION_FR)
+const u8 sLoadingSavingText[0x1C] = {
+    0x77, 0x76, 0x75, 0xBA, 0xB3, 0xA9, 0xB0, 0xA7, 0xA8, 0xB2, 0xA0, 0xA6, 0x80, 0x77,
+    0x76, 0x75, 0xAB, 0xA9, 0xB6, 0xA4, 0xA9, 0xA6, 0xB6, 0xB4, 0x9F, 0x90, 0x00, 0x00,
+};
+#elif defined(VERSION_ES)
+const u8 sLoadingSavingText[0x18] = {
+    0x75, 0x74, 0x73, 0xB3, 0xA7, 0xB0, 0xA2, 0xA7, 0xB1, 0x9F, 0x80, 0x76,
+    0x75, 0x74, 0xB4, 0xA8, 0xB1, 0xA3, 0xA5, 0xB2, 0xA0, 0xB3, 0x84, 0x00,
+};
+#elif defined(VERSION_DE)
+const u8 sLoadingSavingText[0x18] = {
+    0x74, 0x73, 0x72, 0xB1, 0xA7, 0xA5, 0xA1, 0x8B, 0x5E, 0x5D, 0x76, 0x75,
+    0x74, 0xB3, 0xB6, 0xA8, 0xAA, 0xA4, 0xA9, 0xA4, 0xAE, 0x90, 0x00, 0x00,
+};
+#else
 const u8 sLoadingSavingText[0x14] = {
     0x74, 0x73, 0x72, 0xAA, 0xB0, 0xAA, 0xA4, 0xA0, 0xAD, 0x89,
     0x73, 0x72, 0x71, 0xA9, 0xAF, 0xA9, 0xB5, 0x9F, 0x90, 0x00,
 };
+#endif
 
 // D_8120D8FD / D_8120D8FE / D_8120D906 are interior aliases (undefined_syms.ld).
 // Nintendo logo and (R) tiles as the DMG boot ROM leaves them in VRAM 0x8010
 // (25 tiles, each row byte stored once and written to every other VRAM byte by
 // GbEmu_ResetEmulatorState). The bytes after 0xC8 hold the loading-screen text
 // "Loading. Please wait..." in the same reversed/offset encoding.
+#if defined(VERSION_ES)
+u8 sBootLogoTiles[0xF8] = {
+#elif defined(VERSION_FR)
+u8 sBootLogoTiles[0xF4] = {
+#elif defined(VERSION_IT)
+u8 sBootLogoTiles[0xDC] = {
+#else
 u8 sBootLogoTiles[0xEC] = {
+#endif
     0xF0, 0xF0, 0xFC, 0xFC, 0xFC, 0xFC, 0xF3, 0xF3, 0x3C, 0x3C, 0x3C, 0x3C, 0x3C, 0x3C, 0x3C, 0x3C, 0xF0, 0xF0, 0xF0,
     0xF0, 0x00, 0x00, 0xF3, 0xF3, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xCF, 0xCF, 0x00, 0x00, 0x0F, 0x0F, 0x3F, 0x3F,
     0x0F, 0x0F, 0x00, 0x00, 0x00, 0x00, 0xC0, 0xC0, 0x0F, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0xF0, 0x00,
@@ -266,9 +296,25 @@ u8 sBootLogoTiles[0xEC] = {
     0xCF, 0xCF, 0xCF, 0x3C, 0x3C, 0x3F, 0x3F, 0x3C, 0x3C, 0x0F, 0x0F, 0x3C, 0x3C, 0xFC, 0xFC, 0x00, 0x00, 0xFC, 0xFC,
     0xFC, 0xFC, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF0, 0xF3, 0xF3, 0xF3, 0xF3, 0xF3, 0xF3, 0xF0, 0xF0, 0xC3, 0xC3, 0xC3,
     0xC3, 0xC3, 0xC3, 0xFF, 0xFF, 0xCF, 0xCF, 0xCF, 0xCF, 0xCF, 0xCF, 0xC3, 0xC3, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,
-    0xFC, 0xFC, 0x3C, 0x42, 0xB9, 0xA5, 0xB9, 0xA5, 0x42, 0x3C, 0x91, 0x8F, 0x8D, 0xD1, 0xC4, 0xBA, 0xCE, 0x75, 0xB8,
-    0xC4, 0xB0, 0xB2, 0xB7, 0x99, 0x67, 0x73, 0xAA, 0xAF, 0xA8, 0xA1, 0x9C, 0xA8, 0x83, 0xB6, 0xAE, 0xA4, 0x8B, 0x77,
-    0xAA, 0xAA, 0xAE, 0xAD, 0xAD, 0x79, 0x00, 0x00,
+    0xFC, 0xFC, 0x3C, 0x42, 0xB9, 0xA5, 0xB9, 0xA5, 0x42, 0x3C,
+#if defined(VERSION_IT)
+    0x7F, 0x7D, 0x7B, 0xBA, 0xBD, 0xB5, 0xAA, 0xB0, 0xA2, 0xA2, 0xA6, 0xAD, 0x9A, 0x7A, 0xB1, 0xA9, 0x9F, 0x86, 0x58,
+    0x71,
+#elif defined(VERSION_FR)
+    0x99, 0xD9, 0x95, 0xDB, 0x91, 0xD4, 0x7F, 0xC2, 0xCD, 0xBD, 0xC5, 0xBA, 0xC7, 0xC5, 0x90, 0x6D, 0x79, 0xBD, 0xB5,
+    0xAA, 0xB0, 0xA6, 0xA6, 0xAF, 0x9C, 0xA1, 0x7A, 0xBA, 0xB2, 0xA8, 0x8F, 0x7B, 0x60, 0x5F, 0x5E, 0x5D, 0xAA, 0xAA,
+    0xAE, 0xAE, 0xA7, 0x79, 0x00, 0x00,
+#elif defined(VERSION_ES)
+    0x9F, 0x9D, 0x9B, 0xCC, 0xDB, 0xCC, 0xD5, 0xD6, 0xC6, 0x7F, 0x89, 0xCD, 0xC8, 0xCD, 0xB6, 0xB9, 0x71, 0xC1, 0xBC,
+    0x9B, 0x69, 0x75, 0xB4, 0xA7, 0xAF, 0xA0, 0xA4, 0xAD, 0x9A, 0x7A, 0xC0, 0xB2, 0xA8, 0x8F, 0x61, 0x7A, 0x5F, 0x5E,
+    0x5D, 0x5C, 0xA9, 0x78, 0xAD, 0xA7, 0x79, 0x00, 0x00, 0x00,
+#elif defined(VERSION_DE)
+    0x93, 0x91, 0x8F, 0xCD, 0xC2, 0xBF, 0xBA, 0xA3, 0x75, 0x81, 0x7F, 0x7D, 0xBB, 0xB0, 0xBD, 0xB9, 0xA6, 0xBA, 0x61,
+    0xA4, 0xB1, 0xAF, 0xA2, 0x79, 0x64, 0xAE, 0xA4, 0x8B, 0x77, 0xA2, 0xAB, 0xA9, 0xA7, 0x83, 0x64, 0x00,
+#else
+    0x91, 0x8F, 0x8D, 0xD1, 0xC4, 0xBA, 0xCE, 0x75, 0xB8, 0xC4, 0xB0, 0xB2, 0xB7, 0x99, 0x67, 0x73, 0xAA, 0xAF, 0xA8,
+    0xA1, 0x9C, 0xA8, 0x83, 0xB6, 0xAE, 0xA4, 0x8B, 0x77, 0xAA, 0xAA, 0xAE, 0xAD, 0xAD, 0x79, 0x00, 0x00,
+#endif
 };
 // Feature bits per cartridge type byte (header 0x147): 0x01 no mapper, 0x02 RAM,
 // 0x04 battery, 0x08 timer, 0x10 MBC1, 0x20 MBC2, 0x40 MBC3, 0x100 MBC5
@@ -347,10 +393,180 @@ u8 sRamSizeTable[0x44] = {
 u8 sYellowTitle[0x10] = {
     0x50, 0x4F, 0x4B, 0x45, 0x4D, 0x4F, 0x4E, 0x20, 0x59, 0x45, 0x4C, 0x4C, 0x4F, 0x57, 0x00, 0x80,
 };
+// Header global checksums and ROM bytes that identify the cartridges the fast boot supports.
+#if defined(VERSION_DE)
+#define RED_GLOBAL_CHECKSUM 0x5CDC
+#define BLUE_GLOBAL_CHECKSUM 0x2EBC
+#define YELLOW_GLOBAL_CHECKSUM 0x66FB
+#define RED_BLUE_SIGNATURE_1 0x88
+#define RED_BLUE_SIGNATURE_2 0xA2
+#define RED_BLUE_SIGNATURE_3 0xA7
+#define RED_BLUE_SIGNATURE_4 0x7F
+#define YELLOW_SIGNATURE_3 0xC0
+#define YELLOW_STORED_BANK_ADDRESS 0xF618
+#elif defined(VERSION_IT)
+#define RED_GLOBAL_CHECKSUM 0x89D2
+#define BLUE_GLOBAL_CHECKSUM 0x5E9C
+#define YELLOW_GLOBAL_CHECKSUM 0x4E8F
+#define RED_BLUE_SIGNATURE_1 0x95
+#define RED_BLUE_SIGNATURE_2 0xAE
+#define RED_BLUE_SIGNATURE_3 0xA6
+#define RED_BLUE_SIGNATURE_4 0xAB
+#define YELLOW_SIGNATURE_3 0x84
+#define YELLOW_STORED_BANK_ADDRESS 0xDD28
+#elif defined(VERSION_FR)
+#define RED_GLOBAL_CHECKSUM 0x7AFC
+#define BLUE_GLOBAL_CHECKSUM 0x56A4
+#define YELLOW_GLOBAL_CHECKSUM 0xB7C1
+#define RED_BLUE_SIGNATURE_1 0x94
+#define RED_BLUE_SIGNATURE_2 0xAD
+#define RED_BLUE_SIGNATURE_3 0x7F
+#define RED_BLUE_SIGNATURE_4 0xDA
+#define YELLOW_SIGNATURE_3 0x86
+#define YELLOW_STORED_BANK_ADDRESS 0xE63C
+#elif defined(VERSION_ES)
+#define RED_GLOBAL_CHECKSUM 0x384A
+#define BLUE_GLOBAL_CHECKSUM 0x14D7
+#define YELLOW_GLOBAL_CHECKSUM 0x5637
+#define RED_BLUE_SIGNATURE_1 0xE5
+#define RED_BLUE_SIGNATURE_2 0x93
+#define RED_BLUE_SIGNATURE_3 0xA4
+#define RED_BLUE_SIGNATURE_4 0x7F
+#define YELLOW_SIGNATURE_3 0x84
+#define YELLOW_STORED_BANK_ADDRESS 0xE274
+#else
+#define RED_GLOBAL_CHECKSUM 0x91E6
+#define BLUE_GLOBAL_CHECKSUM 0x9D0A
+#define YELLOW_GLOBAL_CHECKSUM 0x47C
+#define RED_BLUE_SIGNATURE_1 0x80
+#define RED_BLUE_SIGNATURE_2 0x7F
+#define RED_BLUE_SIGNATURE_3 0xAB
+#define RED_BLUE_SIGNATURE_4 0xA8
+#define YELLOW_SIGNATURE_3 0x84
+#define YELLOW_STORED_BANK_ADDRESS 0xD938
+#endif
+#if defined(VERSION_FR)
+#define YELLOW_SIGNATURE_2 0x83
+#define YELLOW_SIGNATURE_4 0x9C
+#else
+#define YELLOW_SIGNATURE_2 0x91
+#define YELLOW_SIGNATURE_4 0x92
+#endif
+
+// Screen layout. The PAL screen moves the status bar and the pause menu. The German
+// loading text in sBootLogoTiles ends one byte later, and the longer German texts move
+// the access overlay text and icon.
+#if defined(VERSION_PAL)
+#if defined(VERSION_IT)
+#define STATUS_BAR_ORIGIN 0x8
+#else
+#define STATUS_BAR_ORIGIN 0x30
+#endif
+// The speed lamps keep their place on screen when the status bar origin moves.
+#define SPEED_LAMP_POS(pos) ((pos) + 0x14 - STATUS_BAR_ORIGIN)
+#define PAUSE_MENU_TEXT_ORIGIN 28
+#define PAUSE_MENU_ORIGIN 0x3730
+#define PAUSE_MENU_HELP_CURSOR_POS 0xD73A
+#else
+#define STATUS_BAR_ORIGIN 0x14
+#define SPEED_LAMP_POS(pos) (pos)
+#define PAUSE_MENU_TEXT_ORIGIN 14
+#define PAUSE_MENU_ORIGIN 0x3C3E
+#define PAUSE_MENU_HELP_CURSOR_POS 0xDC48
+#endif
+#if defined(VERSION_DE)
+#define LOADING_TEXT_END 0xE8
+#define ACCESS_OVERLAY_POS 0x9E
+#define ACCESS_TEXT_POS 0x770
+#define ACCESS_ICON_POS 0x90
+#elif defined(VERSION_IT)
+#define LOADING_TEXT_END 0xDE
+#define ACCESS_OVERLAY_POS 0xA6
+#define ACCESS_TEXT_POS 0x75C
+#define ACCESS_ICON_POS 0x98
+#elif defined(VERSION_FR)
+#define LOADING_TEXT_END 0xEB
+#define ACCESS_OVERLAY_POS 0xA6
+#define ACCESS_TEXT_POS 0x75C
+#define ACCESS_ICON_POS 0x98
+#elif defined(VERSION_ES)
+#define LOADING_TEXT_END 0xEE
+#define ACCESS_OVERLAY_POS 0x9E
+#define ACCESS_TEXT_POS 0x768
+#define ACCESS_ICON_POS 0x90
+#elif defined(VERSION_EU)
+#define LOADING_TEXT_END 0xE7
+#define ACCESS_OVERLAY_POS 0x8E
+#define ACCESS_TEXT_POS 0x788
+#define ACCESS_ICON_POS 0x80
+#else
+#define LOADING_TEXT_END 0xE7
+#define ACCESS_OVERLAY_POS 0xAA
+#define ACCESS_TEXT_POS 0x788
+#define ACCESS_ICON_POS 0x9C
+#endif
+#if defined(VERSION_ES)
+#define PAUSE_MENU_SPEED_ICON_POS 0x7AB
+#define PAUSE_MENU_CONFIG_ICON_POS 0x3C43
+#elif defined(VERSION_FR)
+#define PAUSE_MENU_SPEED_ICON_POS 0x7B2
+#define PAUSE_MENU_CONFIG_ICON_POS 0x3C4A
+#else
+#define PAUSE_MENU_SPEED_ICON_POS 0x784
+#define PAUSE_MENU_CONFIG_ICON_POS 0x3C1C
+#endif
+#if defined(VERSION_ES)
+#define STATUS_BAR_ICON_SHIFT 0x4A
+#define STATUS_BAR_TIER0_WIDTH 0x5E
+#define STATUS_TEXT_BACK 0x2CA
+#define STATUS_TEXT_INDEX 0x11D
+#define STATUS_TEXT_END 0x46
+#define LOADING_SCREEN_TEXT_POS 0x260
+#elif defined(VERSION_FR)
+#define STATUS_BAR_ICON_SHIFT 0x58
+#define STATUS_BAR_TIER0_WIDTH 0x60
+#define STATUS_TEXT_BACK 0x2DC
+#define STATUS_TEXT_INDEX 0x11A
+#define STATUS_TEXT_END 0x46
+#define LOADING_SCREEN_TEXT_POS 0x280
+#elif defined(VERSION_IT)
+#define STATUS_BAR_ICON_SHIFT 0
+#define STATUS_BAR_TIER0_WIDTH 0x3A
+#define STATUS_TEXT_BACK 0x266
+#define STATUS_TEXT_INDEX 0x10D
+#define STATUS_TEXT_END 0x3D
+#define LOADING_SCREEN_TEXT_POS 0x280
+#else
+#define STATUS_BAR_ICON_SHIFT 0
+#define STATUS_BAR_TIER0_WIDTH 0x60
+#define STATUS_TEXT_BACK 0x266
+#define STATUS_TEXT_INDEX (LOADING_TEXT_END + 0x2F)
+#define STATUS_TEXT_END 0x42
+#define LOADING_SCREEN_TEXT_POS 0x280
+#endif
+#if defined(VERSION_IT)
+#define STATUS_BAR_NARROWING 0x28
+#define CONFIG_TITLE_GAP_END 0x5B
+#define RED_PAK_FAST_BOOT_MODE 3
+#else
+#define STATUS_BAR_NARROWING 0
+#define CONFIG_TITLE_GAP_END 0x43
+#define RED_PAK_FAST_BOOT_MODE 1
+#endif
+
 // Fast-boot lists of banks still read through the Transfer Pak. Entries are
 // (bank, checksum of first 8 KB, checksum of second 8 KB), or 0x8000 | RAM bank;
 // zero ends the list. Selected by cartridgeVersion with the matching header
 // global checksum (Red 0x91E6, Blue 0x9D0A, Yellow 0x047C).
+#if defined(VERSION_IT)
+#include "gb_tower_emulator_bank_lists_it.inc.c"
+#elif defined(VERSION_FR)
+#include "gb_tower_emulator_bank_lists_fr.inc.c"
+#elif defined(VERSION_ES)
+#include "gb_tower_emulator_bank_lists_es.inc.c"
+#elif defined(VERSION_DE)
+#include "gb_tower_emulator_bank_lists_de.inc.c"
+#else
 u8 sRedPakBankList[0x18C] = {
     0x00, 0x00, 0xD3, 0x9A, 0x02, 0x47, 0x80, 0x00, 0x80, 0x01, 0x80, 0x02, 0x80, 0x03, 0x00, 0x01, 0x56, 0xC0, 0xA3,
     0xD6, 0x00, 0x02, 0x19, 0x1C, 0x43, 0xC1, 0x00, 0x13, 0x90, 0x64, 0xE4, 0xD6, 0x00, 0x1C, 0x71, 0xBB, 0xCF, 0x58,
@@ -440,6 +656,7 @@ u8 sYellowStoredBankList[0xB0] = {
     0x00, 0x36, 0x1B, 0xEC, 0x00, 0x37, 0x1D, 0x74, 0x00, 0x38, 0x22, 0x74, 0x00, 0x39, 0x20, 0xD4, 0x00, 0x3A,
     0x1D, 0xBC, 0x00, 0x3C, 0x21, 0x6C, 0x00, 0x3D, 0x20, 0x9C, 0x00, 0x00, 0x00, 0x00,
 };
+#endif
 s16 D_8120E300[16] = {
     0, 4228, 8456, 12684, 16912, 21140, 25368, 29596, -31712, -27484, -23256, -19028, -14800, -10572, -6344, -2116,
 };
@@ -479,7 +696,7 @@ s16 D_8120E460[16] = {
 // Glyph index for each ASCII character at [char + 0x80] and glyph width at
 // [glyph]; glyphs are 0xA0 bytes in gGbEmuFont1Data (10 pixels tall).
 u8 sFont1GlyphTable[0x100] = {
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
     0x04, 0x00, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x00, 0x07, 0x00, 0x00, 0x07, 0x07, 0x00, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x05, 0x07, 0x07, 0x05, 0x07,
@@ -491,9 +708,14 @@ u8 sFont1GlyphTable[0x100] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x35, 0x64, 0x62, 0x06, 0x0D, 0x37, 0x03, 0x04, 0x38,
     0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x3E, 0x42, 0x63, 0x3E,
     0x89, 0x40, 0x76, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29,
-    0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x07, 0x00, 0x08, 0x00, 0x00, 0x85, 0x45, 0x46, 0x47,
-    0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A,
-    0x5B, 0x5C, 0x5D, 0x5E, 0x8B, 0x50, 0x72, 0x0E, 0x8E,
+    0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x07,
+#if defined(VERSION_EU_REV1) || defined(VERSION_ES) || defined(VERSION_IT)
+    0x86, 0x08, 0x73,
+#else
+    0x00, 0x08, 0x00,
+#endif
+    0x00, 0x85, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x51, 0x52, 0x53, 0x54, 0x55,
+    0x56, 0x57, 0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D, 0x5E, 0x8B, 0x50, 0x72, 0x0E, 0x8E,
 #else
     0x04, 0x00, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x00, 0x07, 0x00, 0x00, 0x07, 0x07, 0x00, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07,
@@ -513,7 +735,7 @@ u8 sFont1GlyphTable[0x100] = {
 };
 // Same layout as sFont1GlyphTable for gGbEmuFont2Data (0xC0 bytes, 12 pixels tall).
 u8 sFont2GlyphTable[0x100] = {
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
     0x04, 0x00, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x00, 0x07, 0x00, 0x00, 0x07, 0x07, 0x00, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x05, 0x07, 0x07, 0x05, 0x07,
@@ -525,9 +747,14 @@ u8 sFont2GlyphTable[0x100] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x34, 0x35, 0x64, 0x62, 0x06, 0x0D, 0x37, 0x03, 0x04, 0x38,
     0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x3E, 0x42, 0x63, 0x3E,
     0x89, 0x40, 0x76, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29,
-    0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x07, 0x00, 0x08, 0x00, 0x00, 0x85, 0x45, 0x46, 0x47,
-    0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A,
-    0x5B, 0x5C, 0x5D, 0x5E, 0x8B, 0x50, 0x72, 0x0E, 0x8E,
+    0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x07,
+#if defined(VERSION_EU_REV1) || defined(VERSION_ES) || defined(VERSION_IT)
+    0x86, 0x08, 0x73,
+#else
+    0x00, 0x08, 0x00,
+#endif
+    0x00, 0x85, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F, 0x50, 0x51, 0x52, 0x53, 0x54, 0x55,
+    0x56, 0x57, 0x58, 0x59, 0x5A, 0x5B, 0x5C, 0x5D, 0x5E, 0x8B, 0x50, 0x72, 0x0E, 0x8E,
 #else
     0x04, 0x00, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x00, 0x07, 0x00, 0x00, 0x07, 0x07, 0x00, 0x07, 0x07, 0x07,
     0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07, 0x07,
@@ -554,6 +781,15 @@ u16 sVersionColors[4] = {
 };
 // Pause menu text command lists for GbEmu_DrawTextCommands; strings are noted
 // in the symbol names (sMenuTitleText = "Menu", ...).
+#if defined(VERSION_IT)
+#include "gb_tower_emulator_menu_text_it.inc.c"
+#elif defined(VERSION_FR)
+#include "gb_tower_emulator_menu_text_fr.inc.c"
+#elif defined(VERSION_ES)
+#include "gb_tower_emulator_menu_text_es.inc.c"
+#elif defined(VERSION_DE)
+#include "gb_tower_emulator_menu_text_de.inc.c"
+#else
 u8 sMenuTitleText[0xC] = {
     0x80, 0x44, 0x00, 0x0C, 0x09, 0x04, 0x4D, 0x65, 0x6E, 0x75, 0x00, 0x00,
 };
@@ -630,7 +866,7 @@ u8 sUnableToSaveText[0x18] = {
     0x20, 0x74, 0x6F, 0x20, 0x53, 0x41, 0x56, 0x45, 0x2E, 0x00, 0x00, 0x00,
 };
 u8 sCleanConnectorText[0x80] = {
-#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2) || defined(VERSION_PAL)
     0x80, 0x30, 0x78, 0x0C, 0x07, 0x10, 0x4C, 0x65, 0x61, 0x76, 0x69, 0x6E, 0x67, 0x20, 0x79, 0x6F, 0x75, 0x72, 0x20,
     0x4E, 0x36, 0x34, 0x80, 0xD4, 0x78, 0x0C, 0x07, 0x08, 0x2C, 0x20, 0x64, 0x65, 0x74, 0x61, 0x63, 0x68, 0x80, 0x99,
     0x78, 0x0C, 0x0B, 0x09, 0x74, 0x75, 0x72, 0x6E, 0x65, 0x64, 0x20, 0x4F, 0x4E, 0x80, 0x30, 0x8C, 0x0C, 0x07, 0x1F,
@@ -664,6 +900,281 @@ u8 sPakChangedText[0xF8] = {
     0x7A, 0x65, 0x20, 0x25, 0x78, 0x20, 0x0A, 0x00, 0x48, 0x65, 0x61, 0x70, 0x20, 0x25, 0x78, 0x20, 0x25, 0x78,
     0x20, 0x25, 0x78, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
+#endif
+
+// PORT: the European releases run this US Rev 2 code too. Their GB Tower differs in screen layout (the PAL screen moves
+// the status bar and the pause menu; the translated texts are longer), in the Game Boy cartridges it recognises for
+// the fast boot (the French, German, Spanish and Italian Red, Blue and Yellow), and in its texts, bank lists and glyph
+// tables. The layout values are per release here (decomp: the VERSION_* branches of these macros); the data is read out
+// of the loaded ROM's own copy of this fragment (the port keeps only the US data), at the link addresses below.
+typedef struct GbEmuLayout {
+    s16 statusBarOrigin;
+    s16 pauseMenuTextOrigin;
+    u16 pauseMenuOrigin;
+    u16 pauseMenuHelpCursorPos;
+    s16 loadingTextEnd;
+    s16 accessOverlayPos;
+    s16 accessTextPos;
+    s16 accessIconPos;
+    s16 pauseMenuSpeedIconPos;
+    s16 pauseMenuConfigIconPos;
+    s16 statusBarIconShift;
+    s16 statusBarTier0Width;
+    s16 statusTextBack;
+    s16 statusTextIndex;
+    s16 statusTextEnd;
+    s16 loadingScreenTextPos;
+    s16 statusBarNarrowing;
+    s16 configTitleGapEnd;
+    s16 redPakFastBootMode;
+    u16 redGlobalChecksum;
+    u16 blueGlobalChecksum;
+    u16 yellowGlobalChecksum;
+    u8 redBlueSignature[4];
+    u8 yellowSignature[3]; // bytes 2 to 4
+    u16 yellowStoredBankAddress;
+    // the loading screen: the version colour bar (offset, width) and the "Loading"/"Saving" lengths and offset
+    s16 versionBarOffset;
+    s16 versionBarWidth;
+    s8 loadingCount;
+    s8 loadingTextOffset;
+    s8 savingCount;
+    // how far before sBootLogoTiles the status bar text loop starts (D_8120D7F3, an address inside the
+    // array): each release puts it at its own distance, so it is not the same as the US one
+    s8 statusTextBase;
+} GbEmuLayout;
+
+#define GB_US_CHECKSUMS 0x91E6, 0x9D0A, 0x047C, { 0x80, 0x7F, 0xAB, 0xA8 }, { 0x91, 0x84, 0x92 }, 0xD938
+static const GbEmuLayout sGbEmuLayoutUs = {
+    0x14, 14, 0x3C3E, 0xDC48, 0xE7, 0xAA, 0x788, 0x9C, 0x784, 0x3C1C, 0, 0x60, 0x266, 0x116, 0x42, 0x280, 0, 0x43, 1,
+    GB_US_CHECKSUMS, 0, 0x70, 8, 0xA, 9, 0x2D,
+};
+static const GbEmuLayout sGbEmuLayoutEu = {
+    0x30, 28, 0x3730, 0xD73A, 0xE7, 0x8E, 0x788, 0x80, 0x784, 0x3C1C, 0, 0x60, 0x266, 0x116, 0x42, 0x280, 0, 0x43, 1,
+    GB_US_CHECKSUMS, 0, 0x70, 8, 0xA, 9, 0x2D,
+};
+static const GbEmuLayout sGbEmuLayoutFr = {
+    0x30, 28, 0x3730, 0xD73A, 0xEB, 0xA6, 0x75C, 0x98, 0x7B2, 0x3C4A, 0x58, 0x60, 0x2DC, 0x11A, 0x46, 0x280, 0, 0x43, 1,
+    0x7AFC, 0x56A4, 0xB7C1, { 0x94, 0xAD, 0x7F, 0xDA }, { 0x83, 0x86, 0x9C }, 0xE63C,
+    // "Chargement" and "Sauvegarde" are padded to the same length.
+    -0x2C, 0x86, 0xC, 0xD, 0xC, 0x29,
+};
+static const GbEmuLayout sGbEmuLayoutDe = {
+    0x30, 28, 0x3730, 0xD73A, 0xE8, 0x9E, 0x770, 0x90, 0x784, 0x3C1C, 0, 0x60, 0x266, 0x117, 0x42, 0x280, 0, 0x43, 1,
+    0x5CDC, 0x2EBC, 0x66FB, { 0x88, 0xA2, 0xA7, 0x7F }, { 0x91, 0xC0, 0x92 }, 0xF618,
+    -0x18, 0x7C, 0xB, 0xA, 9, 0x2D,
+};
+static const GbEmuLayout sGbEmuLayoutEs = {
+    0x30, 28, 0x3730, 0xD73A, 0xEE, 0x9E, 0x768, 0x90, 0x7AB, 0x3C43, 0x4A, 0x5E, 0x2CA, 0x11D, 0x46, 0x260, 0, 0x43, 1,
+    0x384A, 0x14D7, 0x5637, { 0xE5, 0x93, 0xA4, 0x7F }, { 0x91, 0x84, 0x92 }, 0xE274,
+    -0x20, 0x80, 0xB, 0xB, 0xA, 0x29,
+};
+static const GbEmuLayout sGbEmuLayoutIt = {
+    0x8, 28, 0x3730, 0xD73A, 0xDE, 0xA6, 0x75C, 0x98, 0x784, 0x3C1C, 0, 0x3A, 0x266, 0x10D, 0x3D, 0x280, 0x28, 0x5B, 3,
+    0x89D2, 0x5E9C, 0x4E8F, { 0x95, 0xAE, 0xA6, 0xAB }, { 0x91, 0x84, 0x92 }, 0xDD28,
+    -0x2C, 0x86, 0xD, 9, 8, 0x32,
+};
+
+static const GbEmuLayout* GbEmu_Layout(void) {
+    switch (Port_RomVersion()) {
+        case PORT_ROM_EU:
+        case PORT_ROM_EU_REV1:
+            return &sGbEmuLayoutEu;
+        case PORT_ROM_FR:
+            return &sGbEmuLayoutFr;
+        case PORT_ROM_DE:
+            return &sGbEmuLayoutDe;
+        case PORT_ROM_ES:
+            return &sGbEmuLayoutEs;
+        case PORT_ROM_IT:
+            return &sGbEmuLayoutIt;
+        default:
+            return &sGbEmuLayoutUs;
+    }
+}
+
+#define STATUS_BAR_ORIGIN (GbEmu_Layout()->statusBarOrigin)
+// The speed lamps keep their place on screen when the status bar origin moves.
+#define SPEED_LAMP_POS(pos) ((pos) + 0x14 - STATUS_BAR_ORIGIN)
+#define PAUSE_MENU_TEXT_ORIGIN (GbEmu_Layout()->pauseMenuTextOrigin)
+#define PAUSE_MENU_ORIGIN (GbEmu_Layout()->pauseMenuOrigin)
+#define PAUSE_MENU_HELP_CURSOR_POS (GbEmu_Layout()->pauseMenuHelpCursorPos)
+#define LOADING_TEXT_END (GbEmu_Layout()->loadingTextEnd)
+#define ACCESS_OVERLAY_POS (GbEmu_Layout()->accessOverlayPos)
+#define ACCESS_TEXT_POS (GbEmu_Layout()->accessTextPos)
+#define ACCESS_ICON_POS (GbEmu_Layout()->accessIconPos)
+#define PAUSE_MENU_SPEED_ICON_POS (GbEmu_Layout()->pauseMenuSpeedIconPos)
+#define PAUSE_MENU_CONFIG_ICON_POS (GbEmu_Layout()->pauseMenuConfigIconPos)
+#define STATUS_BAR_ICON_SHIFT (GbEmu_Layout()->statusBarIconShift)
+#define STATUS_BAR_TIER0_WIDTH (GbEmu_Layout()->statusBarTier0Width)
+#define STATUS_TEXT_BACK (GbEmu_Layout()->statusTextBack)
+#define STATUS_TEXT_INDEX (GbEmu_Layout()->statusTextIndex)
+#define STATUS_TEXT_END (GbEmu_Layout()->statusTextEnd)
+#define LOADING_SCREEN_TEXT_POS (GbEmu_Layout()->loadingScreenTextPos)
+#define STATUS_BAR_NARROWING (GbEmu_Layout()->statusBarNarrowing)
+#define CONFIG_TITLE_GAP_END (GbEmu_Layout()->configTitleGapEnd)
+#define RED_PAK_FAST_BOOT_MODE (GbEmu_Layout()->redPakFastBootMode)
+#define RED_GLOBAL_CHECKSUM (GbEmu_Layout()->redGlobalChecksum)
+#define BLUE_GLOBAL_CHECKSUM (GbEmu_Layout()->blueGlobalChecksum)
+#define YELLOW_GLOBAL_CHECKSUM (GbEmu_Layout()->yellowGlobalChecksum)
+#define RED_BLUE_SIGNATURE_1 (GbEmu_Layout()->redBlueSignature[0])
+#define RED_BLUE_SIGNATURE_2 (GbEmu_Layout()->redBlueSignature[1])
+#define RED_BLUE_SIGNATURE_3 (GbEmu_Layout()->redBlueSignature[2])
+#define RED_BLUE_SIGNATURE_4 (GbEmu_Layout()->redBlueSignature[3])
+#define YELLOW_SIGNATURE_2 (GbEmu_Layout()->yellowSignature[0])
+#define YELLOW_SIGNATURE_3 (GbEmu_Layout()->yellowSignature[1])
+#define YELLOW_SIGNATURE_4 (GbEmu_Layout()->yellowSignature[2])
+#define YELLOW_STORED_BANK_ADDRESS (GbEmu_Layout()->yellowStoredBankAddress)
+
+typedef struct GbEmuReleaseData {
+    u32 vram;
+    u32 size;
+} GbEmuReleaseData;
+
+enum {
+    GB_DATA_LoadingSavingText,
+    GB_DATA_BootLogoTiles,
+    GB_DATA_RedPakBankList,
+    GB_DATA_BluePakBankList,
+    GB_DATA_YellowPakBankList,
+    GB_DATA_RedBlueStoredBankList,
+    GB_DATA_YellowStoredBankList,
+    GB_DATA_Font1GlyphTable,
+    GB_DATA_Font2GlyphTable,
+    GB_DATA_MenuTitleText,
+    GB_DATA_MenuContinueText,
+    GB_DATA_MenuQuitText,
+    GB_DATA_MenuHelpConfigText,
+    GB_DATA_MenuContinueHelpText,
+    GB_DATA_MenuQuitHelpText,
+    GB_DATA_MenuConfigHelpText,
+    GB_DATA_QuitConfirmText,
+    GB_DATA_QuitConfirmYesText,
+    GB_DATA_QuitConfirmNoText,
+    GB_DATA_QuitConfirmNoTextBody,
+    GB_DATA_DoubleSpeedHelpText,
+    GB_DATA_SpeedCycleHelpText,
+    GB_DATA_ConfigTitleText,
+    GB_DATA_ConfigCancelText,
+    GB_DATA_UnableToSaveText,
+    GB_DATA_CleanConnectorText,
+    GB_DATA_PakChangedText,
+    GB_DATA_COUNT
+};
+static const GbEmuReleaseData sGbEmuDataEu[GB_DATA_COUNT] = {
+    { 0x8122AD30, 0x14 }, { 0x8120D800, 0xEC }, { 0x8120DD60, 0x18C }, { 0x8120DEEC, 0x18C },
+    { 0x8120E078, 0x18C }, { 0x8120E204, 0x2C }, { 0x8120E230, 0xB0 }, { 0x8120E460, 0x100 },
+    { 0x8120E560, 0x100 }, { 0x8120E668, 0xC }, { 0x8120E674, 0x14 }, { 0x8120E688, 0x10 },
+    { 0x8120E698, 0x18 }, { 0x8120E6B0, 0x48 }, { 0x8120E6F8, 0x48 }, { 0x8120E740, 0x40 },
+    { 0x8120E780, 0x2C }, { 0x8120E7AC, 0xC }, { 0x8120E7B8, 0x4 }, { 0x8120E7BC, 0x8 },
+    { 0x8120E7C4, 0x50 }, { 0x8120E814, 0x64 }, { 0x8120E878, 0x10 }, { 0x8120E888, 0x18 },
+    { 0x8120E8A0, 0x18 }, { 0x8120E8B8, 0x80 }, { 0x8120E938, 0xF8 },
+};
+static const GbEmuReleaseData sGbEmuDataEuRev1[GB_DATA_COUNT] = {
+    { 0x8122ADA0, 0x14 }, { 0x8120D870, 0xEC }, { 0x8120DDD0, 0x18C }, { 0x8120DF5C, 0x18C },
+    { 0x8120E0E8, 0x18C }, { 0x8120E274, 0x2C }, { 0x8120E2A0, 0xB0 }, { 0x8120E4D0, 0x100 },
+    { 0x8120E5D0, 0x100 }, { 0x8120E6D8, 0xC }, { 0x8120E6E4, 0x14 }, { 0x8120E6F8, 0x10 },
+    { 0x8120E708, 0x18 }, { 0x8120E720, 0x48 }, { 0x8120E768, 0x48 }, { 0x8120E7B0, 0x40 },
+    { 0x8120E7F0, 0x2C }, { 0x8120E81C, 0xC }, { 0x8120E828, 0x4 }, { 0x8120E82C, 0x8 },
+    { 0x8120E834, 0x50 }, { 0x8120E884, 0x64 }, { 0x8120E8E8, 0x10 }, { 0x8120E8F8, 0x18 },
+    { 0x8120E910, 0x18 }, { 0x8120E928, 0x80 }, { 0x8120E9A8, 0xF8 },
+};
+static const GbEmuReleaseData sGbEmuDataFr[GB_DATA_COUNT] = {
+    { 0x8122AD70, 0x1C }, { 0x8120D840, 0xF4 }, { 0x8120DDA8, 0x18C }, { 0x8120DF34, 0x18C },
+    { 0x8120E0C0, 0x18C }, { 0x8120E24C, 0x2C }, { 0x8120E278, 0xB4 }, { 0x8120E4AC, 0x100 },
+    { 0x8120E5AC, 0x100 }, { 0x8120E6B4, 0xC }, { 0x8120E6C0, 0x14 }, { 0x8120E6D4, 0x14 },
+    { 0x8120E6E8, 0x18 }, { 0x8120E700, 0x40 }, { 0x8120E740, 0x48 }, { 0x8120E788, 0x2C },
+    { 0x8120E7B4, 0x24 }, { 0x8120E7D8, 0xC }, { 0x8120E7E4, 0x4 }, { 0x8120E7E8, 0x8 },
+    { 0x8120E7F0, 0x6C }, { 0x8120E85C, 0x68 }, { 0x8120E8C4, 0x10 }, { 0x8120E8D4, 0x1C },
+    { 0x8120E8F0, 0x20 }, { 0x8120E910, 0x70 }, { 0x8120E980, 0xF0 },
+};
+static const GbEmuReleaseData sGbEmuDataDe[GB_DATA_COUNT] = {
+    { 0x8122ADD0, 0x18 }, { 0x8120D850, 0xEC }, { 0x8120DDB0, 0x18C }, { 0x8120DF3C, 0x18C },
+    { 0x8120E0C8, 0x18C }, { 0x8120E254, 0x2C }, { 0x8120E280, 0xAC }, { 0x8120E4AC, 0x100 },
+    { 0x8120E5AC, 0x100 }, { 0x8120E6B4, 0xC }, { 0x8120E6C0, 0x18 }, { 0x8120E6D8, 0x18 },
+    { 0x8120E6F0, 0x18 }, { 0x8120E708, 0x54 }, { 0x8120E75C, 0x58 }, { 0x8120E7B4, 0x40 },
+    { 0x8120E7F4, 0x2C }, { 0x8120E820, 0xC }, { 0x8120E82C, 0x4 }, { 0x8120E830, 0x8 },
+    { 0x8120E838, 0x68 }, { 0x8120E8A0, 0x6C }, { 0x8120E90C, 0x10 }, { 0x8120E91C, 0x18 },
+    { 0x8120E934, 0x20 }, { 0x8120E954, 0x84 }, { 0x8120E9D8, 0xF8 },
+};
+static const GbEmuReleaseData sGbEmuDataEs[GB_DATA_COUNT] = {
+    { 0x8122ADE0, 0x18 }, { 0x8120D850, 0xF8 }, { 0x8120DDBC, 0x18C }, { 0x8120DF48, 0x18C },
+    { 0x8120E0D4, 0x18C }, { 0x8120E260, 0x2C }, { 0x8120E28C, 0xB4 }, { 0x8120E4C0, 0x100 },
+    { 0x8120E5C0, 0x100 }, { 0x8120E6C8, 0xC }, { 0x8120E6D4, 0x18 }, { 0x8120E6EC, 0x18 },
+    { 0x8120E704, 0x14 }, { 0x8120E718, 0x48 }, { 0x8120E760, 0x4C }, { 0x8120E7AC, 0x44 },
+    { 0x8120E7F0, 0x34 }, { 0x8120E824, 0xC }, { 0x8120E830, 0x4 }, { 0x8120E834, 0x8 },
+    { 0x8120E83C, 0x6C }, { 0x8120E8A8, 0x70 }, { 0x8120E918, 0xC }, { 0x8120E924, 0x1C },
+    { 0x8120E940, 0x1C }, { 0x8120E95C, 0x88 }, { 0x8120E9E4, 0xFC },
+};
+static const GbEmuReleaseData sGbEmuDataIt[GB_DATA_COUNT] = {
+    { 0x8122AD60, 0x18 }, { 0x8120D870, 0xDC }, { 0x8120DDC0, 0x18C }, { 0x8120DF4C, 0x18C },
+    { 0x8120E0D8, 0x18C }, { 0x8120E264, 0x2C }, { 0x8120E290, 0xB4 }, { 0x8120E4C4, 0x100 },
+    { 0x8120E5C4, 0x100 }, { 0x8120E6CC, 0xC }, { 0x8120E6D8, 0x10 }, { 0x8120E6E8, 0xC },
+    { 0x8120E6F4, 0x1C }, { 0x8120E710, 0x40 }, { 0x8120E750, 0x44 }, { 0x8120E794, 0x3C },
+    { 0x8120E7D0, 0x3C }, { 0x8120E80C, 0xC }, { 0x8120E818, 0x4 }, { 0x8120E81C, 0x8 },
+    { 0x8120E824, 0x4C }, { 0x8120E870, 0x4C }, { 0x8120E8BC, 0x14 }, { 0x8120E8D0, 0x10 },
+    { 0x8120E8E0, 0x1C }, { 0x8120E8FC, 0x80 }, { 0x8120E97C, 0xE4 },
+};
+
+// This release's copy of a data array (NULL for US: the arrays above).
+static const void* GbEmu_ReleaseData(s32 id, const void* local) {
+    const GbEmuReleaseData* table;
+    const void* data;
+
+    switch (Port_RomVersion()) {
+        case PORT_ROM_EU:
+            table = sGbEmuDataEu;
+            break;
+        case PORT_ROM_EU_REV1:
+            table = sGbEmuDataEuRev1;
+            break;
+        case PORT_ROM_FR:
+            table = sGbEmuDataFr;
+            break;
+        case PORT_ROM_DE:
+            table = sGbEmuDataDe;
+            break;
+        case PORT_ROM_ES:
+            table = sGbEmuDataEs;
+            break;
+        case PORT_ROM_IT:
+            table = sGbEmuDataIt;
+            break;
+        default:
+            return local;
+    }
+    data = Port_FragmentRomData((uintptr_t)fragment1_ROM_START, 0x81200000, table[id].vram, table[id].size);
+    return (data != NULL) ? data : local;
+}
+
+#define GB_RELEASE_DATA(id, local) ((u8*)GbEmu_ReleaseData(GB_DATA_##id, (local)))
+#define sLoadingSavingText GB_RELEASE_DATA(LoadingSavingText, sLoadingSavingText)
+#define sBootLogoTiles GB_RELEASE_DATA(BootLogoTiles, sBootLogoTiles)
+#define sRedPakBankList GB_RELEASE_DATA(RedPakBankList, sRedPakBankList)
+#define sBluePakBankList GB_RELEASE_DATA(BluePakBankList, sBluePakBankList)
+#define sYellowPakBankList GB_RELEASE_DATA(YellowPakBankList, sYellowPakBankList)
+#define sRedBlueStoredBankList GB_RELEASE_DATA(RedBlueStoredBankList, sRedBlueStoredBankList)
+#define sYellowStoredBankList GB_RELEASE_DATA(YellowStoredBankList, sYellowStoredBankList)
+#define sFont1GlyphTable GB_RELEASE_DATA(Font1GlyphTable, sFont1GlyphTable)
+#define sFont2GlyphTable GB_RELEASE_DATA(Font2GlyphTable, sFont2GlyphTable)
+#define sMenuTitleText GB_RELEASE_DATA(MenuTitleText, sMenuTitleText)
+#define sMenuContinueText GB_RELEASE_DATA(MenuContinueText, sMenuContinueText)
+#define sMenuQuitText GB_RELEASE_DATA(MenuQuitText, sMenuQuitText)
+#define sMenuHelpConfigText GB_RELEASE_DATA(MenuHelpConfigText, sMenuHelpConfigText)
+#define sMenuContinueHelpText GB_RELEASE_DATA(MenuContinueHelpText, sMenuContinueHelpText)
+#define sMenuQuitHelpText GB_RELEASE_DATA(MenuQuitHelpText, sMenuQuitHelpText)
+#define sMenuConfigHelpText GB_RELEASE_DATA(MenuConfigHelpText, sMenuConfigHelpText)
+#define sQuitConfirmText GB_RELEASE_DATA(QuitConfirmText, sQuitConfirmText)
+#define sQuitConfirmYesText GB_RELEASE_DATA(QuitConfirmYesText, sQuitConfirmYesText)
+#define sQuitConfirmNoText GB_RELEASE_DATA(QuitConfirmNoText, sQuitConfirmNoText)
+#define sQuitConfirmNoTextBody GB_RELEASE_DATA(QuitConfirmNoTextBody, sQuitConfirmNoTextBody)
+#define sDoubleSpeedHelpText GB_RELEASE_DATA(DoubleSpeedHelpText, sDoubleSpeedHelpText)
+#define sSpeedCycleHelpText GB_RELEASE_DATA(SpeedCycleHelpText, sSpeedCycleHelpText)
+#define sConfigTitleText GB_RELEASE_DATA(ConfigTitleText, sConfigTitleText)
+#define sConfigCancelText GB_RELEASE_DATA(ConfigCancelText, sConfigCancelText)
+#define sUnableToSaveText GB_RELEASE_DATA(UnableToSaveText, sUnableToSaveText)
+#define sCleanConnectorText GB_RELEASE_DATA(CleanConnectorText, sCleanConnectorText)
+#define sPakChangedText GB_RELEASE_DATA(PakChangedText, sPakChangedText)
 
 // .bss
 // PORT: the two frame buffers as one array: the code indexes (&sFramebuffer0)[i], which needs sFramebuffer1 right after
@@ -947,6 +1458,10 @@ s32 GbPak_ProbeCartridge(unk_D_8122B2C0* emu) {
     s32 ret;
 
     ret = 0;
+    if (PORT_VERSION_IT) {
+        // Italian clears the ID buffer before every probe.
+        bzero(&emu->gbpakId, sizeof(emu->gbpakId));
+    }
     if (!(emu->status & 1)) {
         ret = GbPak_CheckConnectorReady(emu);
         if (ret == 0) {
@@ -1107,7 +1622,7 @@ s32 GbPak_DetectSupportedCartridgeVariant(GbCartridgeHeaderId* header) {
     u8* title;
     s32 i;
 
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
     // Any title starting with "POKEMON Y" is accepted as Yellow without the header checks.
     if (bcmp(sYellowTitle, header->gameTitle, 9) == 0) {
         return 4;
@@ -1231,12 +1746,16 @@ void GbPak_ServiceThread(s32 arg0) {
                         retries = 0x3C;
                         emu->pakState = 8;
                         goto retry;
+// PORT: fast-boot bank lists are byte arrays holding big-endian u16 values (both the compiled-in US tables and the
+// European ones read from the loaded ROM via GB_RELEASE_DATA).
+#define GB_BE16_AT(ptr, i) ((u16)((((const u8*)(ptr))[(i)*2] << 8) | ((const u8*)(ptr))[(i)*2 + 1]))
+
                     case 6:
                         emu->pakRetryBudget -= 2;
                         entry = (u16*)emu->unk_5D70[1];
                         do {
-                            value = *entry;
-                            if (*entry & 0x8000) {
+                            value = GB_BE16_AT(entry, 0);
+                            if (value & 0x8000) {
                                 if (emu->ramBankStatus[value & 0xF] == 0) {
                                     emu->gbAddress = (value & 0xF) << 13;
                                     emu->transferBuffer = (u8*)emu + emu->gbAddress + 0x12DF0;
@@ -1244,11 +1763,11 @@ void GbPak_ServiceThread(s32 arg0) {
                                     if (GbPak_TransferBankedRam(emu, 0) != 0) {
                                         goto disconnect;
                                     }
-                                    emu->ramBankStatus[entry[0] & 0xF] = 0xFF;
+                                    emu->ramBankStatus[value & 0xF] = 0xFF;
                                 }
                                 entry += 1;
                             } else {
-                                if (emu->romBankStatus[*entry] == 0) {
+                                if (emu->romBankStatus[value] == 0) {
                                     emu->gbAddress = value << 14;
                                     emu->transferBuffer = (u8*)emu->romImage + emu->gbAddress;
                                     emu->transferSize = 0x4000;
@@ -1261,7 +1780,7 @@ void GbPak_ServiceThread(s32 arg0) {
                                         sum += *ptr;
                                         ptr++;
                                     }
-                                    if (sum != entry[1]) {
+                                    if (sum != GB_BE16_AT(entry, 1)) {
                                         goto retry;
                                     }
                                     sum = 0;
@@ -1269,15 +1788,15 @@ void GbPak_ServiceThread(s32 arg0) {
                                         sum += *ptr;
                                         ptr++;
                                     }
-                                    if (sum != entry[2]) {
+                                    if (sum != GB_BE16_AT(entry, 2)) {
                                         goto retry;
                                     }
-                                    emu->romBankStatus[entry[0]] = 0xFF;
+                                    emu->romBankStatus[value] = 0xFF;
                                 }
                                 entry += 3;
                             }
-                        } while (*entry);
-#if defined(VERSION_US_REV2)
+                        } while (GB_BE16_AT(entry, 0));
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
                         // Powers the cartridge off once the fast-boot banks are read.
                         emu->status &= ~1;
                         if (osGbpakPower((OSPfs*)&emu->pfs, 0) != 0) {
@@ -1705,25 +2224,36 @@ void GbEmu_DrawAccessOverlay(s32 overlay_index, s32 text_offset) {
 
     fb = (u8*)sOverlayImages[overlay_index];
     bzero(sOverlayImages[overlay_index], 0x2800);
-    fb += 0xAA;
+    fb += ACCESS_OVERLAY_POS;
 
     i = sGbEmu->cartridgeVersion;
     if (i != 0) {
         i--;
     }
-    GbEmu_DrawStretchedBorderRow(fb, sVersionColors[i], 0x70);
+    GbEmu_DrawStretchedBorderRow(fb + GbEmu_Layout()->versionBarOffset, sVersionColors[i],
+                                 GbEmu_Layout()->versionBarWidth);
 
+#if defined(VERSION_FR)
+    // "Chargement" and "Sauvegarde" are padded to the same length.
     if (text_offset != 0) {
-        count = 8;
-        text_offset = 0xA;
+        count = 0xC;
+        text_offset = 0xD;
     } else {
-        count = 9;
+        count = 0xC;
     }
+#else
+    if (text_offset != 0) {
+        count = GbEmu_Layout()->loadingCount;
+        text_offset = GbEmu_Layout()->loadingTextOffset;
+    } else {
+        count = GbEmu_Layout()->savingCount;
+    }
+#endif
     x = 0;
 
     for (i = 0; i <= count; i++) {
         GbEmu_BlendColorWithAlphaMap(
-            (u16*)((x * 2) + fb + 0x788),
+            (u16*)((x * 2) + fb + ACCESS_TEXT_POS),
             &gGbEmuFont1Data[sFont1GlyphTable[sLoadingSavingText[text_offset + count - i] - i + 0x43] * 0xA0], 0xFFFE,
             0xC, 0xA, 0x10);
         x += sFont1GlyphTable[sFont1GlyphTable[sLoadingSavingText[text_offset + count - i] - i + 0x43]];
@@ -1755,43 +2285,43 @@ void GbEmu_DrawStatusBar(void) {
     u16 color;
 
     color = sGbEmu->cartridgeVersion;
-    image = sStatusBarImage - 0x14;
+    image = sStatusBarImage - STATUS_BAR_ORIGIN;
     color = sVersionColors[(color != 0) ? (color - 1) : 0];
     switch (sGbTowerUnlockTier) {
         case 1:
-            GbEmu_DrawStretchedBorderRow(image + 0xA4, color, 0x8C);
+            GbEmu_DrawStretchedBorderRow(image + 0xA4, color, 0x8C - STATUS_BAR_NARROWING);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5AA), (u16*)(sUiGraphics + 0xA778), 0, 0x18, 0xD);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x1762), (u16*)(sUiGraphics + 0xA6D8), 0, 0x10, 5);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5DE), (u16*)(sUiGraphics + 0xAC58), 0, 8, 6);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5EE), (u16*)(sUiGraphics + 0xACB8), 0, 8, 6);
-            pos = image + 0x600;
+            pos = image + 0x600 + STATUS_BAR_ICON_SHIFT;
             break;
         case 2:
-            GbEmu_DrawStretchedBorderRow(image + 0x9C, color, 0x94);
+            GbEmu_DrawStretchedBorderRow(image + 0x9C, color, 0x94 - STATUS_BAR_NARROWING);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5A4), (u16*)(sUiGraphics + 0xA9E8), 0, 0x18, 0xD);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x175C), (u16*)(sUiGraphics + 0xA5E8), 0, 0x18, 5);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5D8), (u16*)(sUiGraphics + 0xAC58), 0, 8, 6);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5E8), (u16*)(sUiGraphics + 0xACB8), 0, 8, 6);
             GbEmu_BlitWithPixelOp((u16*)(image + 0x5F8), (u16*)(sUiGraphics + 0xACB8), 0, 8, 6);
-            pos = image + 0x608;
+            pos = image + 0x608 + STATUS_BAR_ICON_SHIFT;
             break;
         default:
         case 0:
-            GbEmu_DrawStretchedBorderRow(image + 0xCE, color, 0x60);
-            pos = image + 0x5D6;
+            GbEmu_DrawStretchedBorderRow(image + 0xCE, color, STATUS_BAR_TIER0_WIDTH);
+            pos = image + 0x5D6 + STATUS_BAR_ICON_SHIFT;
             break;
     }
     GbEmu_BlitWithPixelOp((u16*)(pos), (u16*)(sUiGraphics + 0xC1D8), 0, 0xC, 0xC);
 
     text_x = 0;
-    pos -= 0x266;
-    // PORT: D_8120D7F3 was an absolute N64 address 0x2D bytes before sBootLogoTiles; only var_s2[0x116] is read (inside
-    // it)
-    for (var_s2 = sBootLogoTiles - 0x2D, var_s1 = 0x37; var_s1 < 0x42; var_s1++, var_s2--) {
+    pos -= STATUS_TEXT_BACK;
+    // PORT: D_8120D7F3 was an absolute N64 address inside sBootLogoTiles' release, 0x2D bytes before it in US, English
+    // and German, 0x29 in French and Spanish, 0x32 in Italian; only var_s2[STATUS_TEXT_INDEX] is read (inside it)
+    for (var_s2 = sBootLogoTiles - GbEmu_Layout()->statusTextBase, var_s1 = 0x37; var_s1 < STATUS_TEXT_END; var_s1++, var_s2--) {
         GbEmu_BlendColorWithAlphaMap((text_x * 2) + pos,
-                                     (sFont2GlyphTable[var_s2[0x116] - var_s1 + 0x80] * 0xC0) + gGbEmuFont2Data, 0xFFFE,
+                                     (sFont2GlyphTable[var_s2[STATUS_TEXT_INDEX] - var_s1 + 0x80] * 0xC0) + gGbEmuFont2Data, 0xFFFE,
                                      0xC, 0xC, 0x10);
-        text_x += sFont2GlyphTable[sFont2GlyphTable[var_s2[0x116] - var_s1 + 0x80]];
+        text_x += sFont2GlyphTable[sFont2GlyphTable[var_s2[STATUS_TEXT_INDEX] - var_s1 + 0x80]];
         if (var_s1 == 0x3C) {
             text_x -= 1;
         }
@@ -1891,12 +2421,12 @@ void GbEmu_DrawLoadingScreen(u16* dst, u16 (*party_icons)[6][0x640], s32 port, s
 
         if (x != 0) {
             for (i = j; i != 0; i++) {
-                GbEmu_BlendColorWithAlphaMap((u16*)((xpos * 2) + D_8122C750 + 0x280),
-                                             (sFont2GlyphTable[sBootLogoTiles[0xE7 - i] - i * 2 + 0x5B] * 0xC0) +
+                GbEmu_BlendColorWithAlphaMap((u16*)((xpos * 2) + D_8122C750 + LOADING_SCREEN_TEXT_POS),
+                                             (sFont2GlyphTable[sBootLogoTiles[LOADING_TEXT_END - i] - i * 2 + 0x5B] * 0xC0) +
                                                  gGbEmuFont2Data,
                                              0xFFFE, 0xC, 0xC, 0x10);
-                xpos += sFont2GlyphTable[sFont2GlyphTable[sBootLogoTiles[0xE7 - i] - i * 2 + 0x5B]];
-                if (sBootLogoTiles[0xE6 - i] < 0x40) {
+                xpos += sFont2GlyphTable[sFont2GlyphTable[sBootLogoTiles[LOADING_TEXT_END - i] - i * 2 + 0x5B]];
+                if (sBootLogoTiles[LOADING_TEXT_END - 1 - i] < 0x40) {
                     break;
                 }
             }
@@ -2091,8 +2621,8 @@ void GbEmu_ResetEmulatorState(unk_D_8122B2C0* emu) {
     emu->borderFadeLevel = 0;
     emu->gameScreenFadeLevel = 0;
     emu->unk_53EE = 0x140;
-    emu->unk_53FE = 0x30;
-    emu->unk_53F0 = 0x7C;
+    emu->unk_53FE = NTSC_PAL(0x30, 0x2C);
+    emu->unk_53F0 = NTSC_PAL(0x7C, 0x60);
     emu->dmgMode = 1;
     emu->cartridgeFeatures = 0;
     emu->speedMultiplier = 1;
@@ -2138,7 +2668,7 @@ void GbAudio_SetMenuSoundMode(s32);
  */
 // Size of the emulator heap from main_pool_alloc, and of the cartridge ROM image carved
 // from it. Rev 2 grows the ROM image by 0x8000 and the heap with it.
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
 #define GB_EMU_HEAP_SIZE 0x206AE8
 #define GB_EMU_ROM_IMAGE_SIZE 0x108000
 #else
@@ -2342,7 +2872,11 @@ void GbEmu_InitSession(s32 arg0, s32 port, OSId thread_id, s32 thread_priority, 
  */
 // Rev 2 inflates into the 0x8000 bytes it adds past the 1 MB ROM image instead of
 // into the top of the image itself.
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_PAL_LATE)
+#define GB_EMU_STORED_BANKS_ROM 0x79E000
+#define GB_EMU_INFLATE_OFFSET 0x100000
+#define GB_EMU_DELTA_OFFSET 0x104000
+#elif defined(VERSION_US_REV2)
 #define GB_EMU_STORED_BANKS_ROM 0x7BD000
 #define GB_EMU_INFLATE_OFFSET 0x100000
 #define GB_EMU_DELTA_OFFSET 0x104000
@@ -2366,20 +2900,23 @@ void GbEmu_LoadStoredRomBanks(unk_D_8122B2C0* emu) {
         entry = (u16*)emu->unk_5D70[2];
         rom_offset = emu->unk_5D70[3] + GB_EMU_STORED_BANKS_ROM;
         do {
-            bank_index = *entry & 0xFF;
-            delta_count = *entry / 0x100;
-#if defined(VERSION_US_REV2)
+            u16 header = GB_BE16_AT(entry, 0);
+            u16 compressed_size = GB_BE16_AT(entry, 1);
+            bank_index = header & 0xFF;
+            delta_count = header / 0x100;
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
             *(u32*)((u8*)emu->romImage + GB_EMU_INFLATE_OFFSET) = 0x12345678;
 #endif
-            Dma_WriteChunks((uintptr_t)((u8*)emu->romImage + GB_EMU_INFLATE_OFFSET), rom_offset, entry[1] + rom_offset,
-                            0);
-            rom_offset += entry[1];
+            Dma_WriteChunks((uintptr_t)((u8*)emu->romImage + GB_EMU_INFLATE_OFFSET), rom_offset,
+                            compressed_size + rom_offset, 0);
+            rom_offset += compressed_size;
             entry += 2;
             Yay0_Decompress((u8*)emu->romImage + GB_EMU_INFLATE_OFFSET, (u8*)emu->romImage + (bank_index << 14));
             for (delta_index = 0; delta_index < delta_count; delta_index++) {
+                u16 delta_size = GB_BE16_AT(entry, 0);
                 if ((delta_index + 1) >= emu->unk_5DC6) {
                     Dma_WriteChunks((uintptr_t)((u8*)emu->romImage + GB_EMU_DELTA_OFFSET), rom_offset,
-                                    entry[0] + rom_offset, 0);
+                                    delta_size + rom_offset, 0);
                     Yay0_Decompress((u8*)emu->romImage + GB_EMU_DELTA_OFFSET,
                                     (u8*)emu->romImage + GB_EMU_INFLATE_OFFSET);
                     delta = (u8*)emu->romImage + GB_EMU_INFLATE_OFFSET;
@@ -2388,11 +2925,11 @@ void GbEmu_LoadStoredRomBanks(unk_D_8122B2C0* emu) {
                         bank[i] = delta[i] ^ bank[i];
                     }
                 }
-                rom_offset += entry[0];
+                rom_offset += delta_size;
                 entry += 1;
             }
             emu->romBankStatus[bank_index] = 0xFF;
-        } while (*entry);
+        } while (GB_BE16_AT(entry, 0));
     }
 }
 
@@ -2471,7 +3008,7 @@ update_menu:
         return;
     }
     if (sPauseMenuState == 0) {
-#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2) || defined(VERSION_PAL)
         if ((emu->buttonsPressed & 8) && (emu->pakIdleCountdown == 0) && (sGbEmuPhase == 0) && (sBorderFade == 0x40)) {
 #else
         if ((gPlayer1Controller->buttonPressed & 8) && (emu->pakIdleCountdown == 0) && (sBorderFade == 0x40)) {
@@ -2813,7 +3350,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
     }
 
     fb = (u16*)framebuffer;
-    base = (u16*)framebuffer - 14;
+    base = (u16*)framebuffer - PAUSE_MENU_TEXT_ORIGIN;
 
     switch (sPauseMenuState) {
         case 0x12:
@@ -2830,7 +3367,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
         case 0x15:
             GbEmu_DrawTextCommands(base, sPakChangedText);
         transition:
-            GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + 0x9C), 1, sAccessIconFrame);
+            GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + ACCESS_ICON_POS), 1, sAccessIconFrame);
             sRenderTasks[sFramebufferIndex].task.t.ucode_data_size = 0x1010;
             sRenderTasks[sFramebufferIndex].task.t.ucode_data = (u64*)sOverlayImages[sOverlayIndex];
             sRenderTasks[sFramebufferIndex].task.t.yield_data_size &= 0xFFFF;
@@ -2841,7 +3378,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
             switch (sPauseMenuState) {
                 case 1:
                 case 17:
-                    base = fb + 0x3C3E;
+                    base = fb + PAUSE_MENU_ORIGIN;
                     GbEmu_BlitWithPixelOp(base + 0x1B8A, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
                     c1 = 0xB;
                     c2 = 8;
@@ -2852,17 +3389,17 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
                     c1 = 8;
                     c2 = 0xB;
                     c3 = 8;
-                    base = fb + 0x3C3E;
+                    base = fb + PAUSE_MENU_ORIGIN;
                     goto draw_items;
                 case 2:
-                    base = fb + 0x3C3E;
+                    base = fb + PAUSE_MENU_ORIGIN;
                     GbEmu_BlitWithPixelOp(base + 0x348A, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
                     c1 = 8;
                     c2 = 0xB;
                     c3 = 8;
                     goto draw_items;
                 case 3:
-                    base = fb + 0x3C3E;
+                    base = fb + PAUSE_MENU_ORIGIN;
                     GbEmu_BlitWithPixelOp(base + 0x4D8A, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
                     c1 = 8;
                     c2 = 8;
@@ -2886,24 +3423,24 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
     switch (sPauseMenuState) {
         case 1:
         case 17:
-            GbEmu_DrawTextCommands(fb + 0x3C3E, sMenuContinueHelpText);
+            GbEmu_DrawTextCommands(fb + PAUSE_MENU_ORIGIN, sMenuContinueHelpText);
             break;
         case 2:
-            GbEmu_DrawTextCommands(fb + 0x3C3E, sMenuQuitHelpText);
+            GbEmu_DrawTextCommands(fb + PAUSE_MENU_ORIGIN, sMenuQuitHelpText);
             break;
         case 3:
-            GbEmu_DrawTextCommands(fb + 0x3C3E, sMenuConfigHelpText);
+            GbEmu_DrawTextCommands(fb + PAUSE_MENU_ORIGIN, sMenuConfigHelpText);
             break;
         case 4:
-            GbEmu_BlitWithPixelOp(fb + 0xDC48, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
+            GbEmu_BlitWithPixelOp(fb + PAUSE_MENU_HELP_CURSOR_POS, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
             /* fallthrough */
         case 14:
             c1 = 0xB;
             c2 = 8;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             goto draw_submenu;
         case 5:
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             GbEmu_BlitWithPixelOp(base + 0xA050, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
             c1 = 8;
             c2 = 0xB;
@@ -2925,11 +3462,11 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
         case 11:
         case 12:
         case 13:
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             y = 0x4A;
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
             if ((sGbTowerUnlockTier == 1) || (sGbTowerUnlockTier == 2)) {
-                GbEmu_BlitWithPixelOp(base + 0x784, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
+                GbEmu_BlitWithPixelOp(base + PAUSE_MENU_SPEED_ICON_POS, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
             }
             if (sGbTowerUnlockTier == 1) {
                 GbEmu_DrawTextCommands(base, sDoubleSpeedHelpText);
@@ -2940,10 +3477,10 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
             }
 #else
             if (sGbTowerUnlockTier == 1) {
-                GbEmu_BlitWithPixelOp(base + 0x784, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
+                GbEmu_BlitWithPixelOp(base + PAUSE_MENU_SPEED_ICON_POS, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
                 GbEmu_DrawTextCommands(base, sDoubleSpeedHelpText);
             } else if (sGbTowerUnlockTier == 2) {
-                GbEmu_BlitWithPixelOp(base + 0x784, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
+                GbEmu_BlitWithPixelOp(base + PAUSE_MENU_SPEED_ICON_POS, (u16*)(sUiGraphics + 0xB758), 0, 16, 12);
                 GbEmu_DrawTextCommands(base, sSpeedCycleHelpText);
             } else {
                 y = 0x32;
@@ -2954,14 +3491,14 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
                     base[(y + j) * 320 + 0x9E] = 0xFFFF;
             }
             for (i = 2; i < 0x9E; i++) {
-                if ((i < 0x10) || (i >= 0x43)) {
+                if ((i < 0x10) || (i >= CONFIG_TITLE_GAP_END)) {
                     base[y * 320 + i] = base[(y + 1) * 320 + i] = 0xFFFF;
                 }
                 base[(y + 62) * 320 + i] = base[(y + 63) * 320 + i] = 0xFFFF;
             }
             sConfigTitleText[2] = y - 5;
             GbEmu_DrawTextCommands(base, sConfigTitleText);
-            GbEmu_BlitWithPixelOp(y * 320 + base + 0x3C1C, (u16*)(sUiGraphics + 0xB2D8), 0, 16, 12);
+            GbEmu_BlitWithPixelOp(y * 320 + base + PAUSE_MENU_CONFIG_ICON_POS, (u16*)(sUiGraphics + 0xB2D8), 0, 16, 12);
             sConfigCancelText[2] = y + 0x30;
             GbEmu_DrawTextCommands(base, sConfigCancelText);
             break;
@@ -2974,24 +3511,24 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
         case 9:
             i = 0;
             row = y * 320;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             goto draw_second;
         case 11:
         case 12:
         case 13:
             i = 0;
             row = y * 320;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             goto draw_first;
         case 6:
             i = 0;
             row = y * 320;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             goto draw_cursor;
         case 10:
             i = 0x14;
             row = y * 320;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
         draw_cursor:
             GbEmu_BlitWithPixelOp((y + i) * 320 + base + 0xF14, (u16*)(sUiGraphics + 0xC2F8), 0, 16, 10);
             x = 0x28;
@@ -3052,7 +3589,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
             if (1) {
                 j = 0x30;
             }
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             goto draw_arrows;
         case 10:
         case 11:
@@ -3063,7 +3600,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
             if (1) {
                 j = x + 8;
             }
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
         draw_arrows:
             p = (row + i) + base;
             GbEmu_BlitWithPixelOp(p + 0xC80, (u16*)(sUiGraphics + 0xBF98), 0, 24, 12);
@@ -3078,12 +3615,12 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
         case 8:
             j = sButtonBindings.startBinding;
             i = 0;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             break;
         case 12:
             i = 0x14;
             j = sButtonBindings.selectBinding;
-            base = fb + 0x3C3E;
+            base = fb + PAUSE_MENU_ORIGIN;
             break;
         default:
             return;
@@ -3108,7 +3645,7 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
 }
 
 // Revision 1 lowers the PAL vertical scale and also applies it when a transfer starts.
-#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2) || defined(VERSION_PAL)
 #define GB_EMU_PAL_Y_SCALE 0.798f
 #else
 #define GB_EMU_PAL_Y_SCALE 0.833f
@@ -3116,14 +3653,14 @@ void GbEmu_DrawPauseMenu(intptr_t framebuffer) { // PORT64: framebuffer address 
 
 /**
  * Runs one emulator frame: handles the boot phase (sGbEmuPhase), cartridge
- * transfer and fast boot, runs the CPU for speedMultiplier * 154 scanlines,
+ * transfer and fast boot, runs the CPU for speedMultiplier * 154 scanlines (184 at 50 Hz),
  * syncs dirty RAM pages back to the cartridge, and submits the RSP render task
  * (DMG or CGB microcode chosen by dmgMode). Returns -1 when the session ends.
  */
 s32 GbEmu_UpdateFrame(s32 emu_index) {
     unk_D_8122B2C0* emu = (&sGbEmu)[emu_index];
     s32 i;
-#if !defined(VERSION_US_REV2)
+#if !defined(VERSION_US_REV2) && !defined(VERSION_PAL_LATE)
     s32 pressed;
 #endif
 
@@ -3193,7 +3730,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                     if (sAccessIconFrame >= 11) {
                         sAccessIconFrame = 0;
                     }
-                    GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + 0x9C), emu->pakIdleCountdown,
+                    GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + ACCESS_ICON_POS), emu->pakIdleCountdown,
                                          sAccessIconFrame);
                     sRenderTasks[sFramebufferIndex].task.t.ucode_data_size = 0x1010;
                     sRenderTasks[sFramebufferIndex].task.t.ucode_data = (u64*)sOverlayImages[sOverlayIndex];
@@ -3232,7 +3769,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
             osSendMesg(&gGbPakServiceQueue, emu, OS_MESG_BLOCK);
             sGbEmuPhase = 3;
             osViBlack(FALSE);
-#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV1) || defined(VERSION_US_REV2) || defined(VERSION_PAL)
             if (osTvType == OS_TV_PAL) {
                 GbEmu_Delay(25);
                 osViSetYScale(GB_EMU_PAL_Y_SCALE);
@@ -3286,7 +3823,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
 
         case 4:
             if ((emu->pakBusy == 0) && (emu->pakConnected != 0)) {
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
                 // Has the service thread power the cartridge off, and waits for it.
                 emu->pakRequest = 4;
                 osSendMesg(&gGbPakServiceQueue, emu, OS_MESG_BLOCK);
@@ -3303,7 +3840,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                     GbEmu_Delay(25);
                     osViSetYScale(GB_EMU_PAL_Y_SCALE);
                 }
-                osViSetXScale(0.888f);
+                osViSetXScale(NTSC_PAL(0.888f, 0.813f));
                 sGbEmuPhase = 0;
             }
         check_present:
@@ -3339,24 +3876,24 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
             emu->unk_5D70[2] = 0;
             switch (emu->cartridgeVersion) {
                 case 1:
-                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != 0x91E6) ||
-                        (emu->romSignature[1] != 0x80) || (emu->romSignature[2] != 0x7F) ||
-                        (emu->romSignature[3] != 0xAB) || (emu->romSignature[4] != 0xA8)) {
+                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != RED_GLOBAL_CHECKSUM) ||
+                        (emu->romSignature[1] != RED_BLUE_SIGNATURE_1) || (emu->romSignature[2] != RED_BLUE_SIGNATURE_2) ||
+                        (emu->romSignature[3] != RED_BLUE_SIGNATURE_3) || (emu->romSignature[4] != RED_BLUE_SIGNATURE_4)) {
                         goto start_transfer;
                     }
                     emu->unk_5D70[1] = (uintptr_t)sRedPakBankList;
                     emu->unk_5D70[3] = 0;
                     emu->unk_5D70[2] = (uintptr_t)sRedBlueStoredBankList;
-                    emu->unk_5DC6 = 1;
+                    emu->unk_5DC6 = RED_PAK_FAST_BOOT_MODE;
                     bzero((u8*)emu->romImage + 0xB4000, 0x4C000);
                     for (i = 0x2D; i < 0x40; i++) {
                         emu->romBankStatus[i] = 0xFF;
                     }
                     break;
                 case 3:
-                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != 0x9D0A) ||
-                        (emu->romSignature[1] != 0x80) || (emu->romSignature[2] != 0x7F) ||
-                        (emu->romSignature[3] != 0xAB) || (emu->romSignature[4] != 0xA8)) {
+                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != BLUE_GLOBAL_CHECKSUM) ||
+                        (emu->romSignature[1] != RED_BLUE_SIGNATURE_1) || (emu->romSignature[2] != RED_BLUE_SIGNATURE_2) ||
+                        (emu->romSignature[3] != RED_BLUE_SIGNATURE_3) || (emu->romSignature[4] != RED_BLUE_SIGNATURE_4)) {
                         goto start_transfer;
                     }
                     emu->unk_5D70[1] = (uintptr_t)sBluePakBankList;
@@ -3369,17 +3906,19 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                     }
                     break;
                 case 4:
-                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != 0x47C) ||
-                        (emu->romSignature[1] != 0x8F) || (emu->romSignature[2] != 0x91) ||
-                        (emu->romSignature[3] != 0x84) || (emu->romSignature[4] != 0x92)) {
+                    if ((emu->cartridgeId.version != 0) || (emu->cartridgeId.sum != YELLOW_GLOBAL_CHECKSUM) ||
+                        (emu->romSignature[1] != 0x8F) || (emu->romSignature[2] != YELLOW_SIGNATURE_2) ||
+                        (emu->romSignature[3] != YELLOW_SIGNATURE_3) || (emu->romSignature[4] != YELLOW_SIGNATURE_4)) {
                         goto start_transfer;
                     }
                     emu->unk_5D70[1] = (uintptr_t)sYellowPakBankList;
-                    emu->unk_5D70[3] = 0xD938;
+                    emu->unk_5D70[3] = YELLOW_STORED_BANK_ADDRESS;
                     emu->unk_5D70[2] = (uintptr_t)sYellowStoredBankList;
                     emu->unk_5DC6 = 0;
-                    bzero((u8*)emu->romImage + 0xEC000, 0x4000);
-                    emu->romBankStatus[0x3B] = 0xFF;
+                    if (!PORT_VERSION_TRANSLATED) {
+                        bzero((u8*)emu->romImage + 0xEC000, 0x4000);
+                        emu->romBankStatus[0x3B] = 0xFF;
+                    }
                     break;
                 default:
                     goto start_transfer;
@@ -3388,7 +3927,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
             osViSwapBuffer((&sFramebuffer0)[sFramebufferIndex]->img_p);
             sFramebufferIndex ^= 1;
             osViBlack(FALSE);
-            osViSetXScale(0.888f);
+            osViSetXScale(NTSC_PAL(0.888f, 0.813f));
             osSendMesg(&gGbPakServiceQueue, emu, OS_MESG_BLOCK);
             if (osTvType == OS_TV_PAL) {
                 GbEmu_Delay(25);
@@ -3411,7 +3950,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                 if (sAccessIconFrame >= 11) {
                     sAccessIconFrame = 0;
                 }
-                GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + 0x9C), 0, sAccessIconFrame);
+                GbEmu_DrawAccessIcon((u16*)(sOverlayImages[sOverlayIndex] + ACCESS_ICON_POS), 0, sAccessIconFrame);
                 if ((D_8122C4F9 >= 3) && (D_8122C4F9 < 0x20)) {
                     D_8122C4F9++;
                 }
@@ -3474,7 +4013,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
     emu->unk_53C0 = 0;
     emu->apuTimeDivisor = emu->speedMultiplier;
     if (sPauseMenuState == 0) {
-        D_8122C4EC = GbCpu_Execute(emu, emu->speedMultiplier * 0x9A);
+        D_8122C4EC = GbCpu_Execute(emu, emu->speedMultiplier * NTSC_PAL(0x9A, 0xB8));
     } else if (sRenderTaskPending != 0) {
         // PORT: the wait for the frame task's SIG3 is gone; the host composes the frame synchronously (Port_GbPresent)
     }
@@ -3491,7 +4030,7 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
     }
 
     if ((sPauseMenuState == 0) && (emu->pakIdleCountdown == 0)) {
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
         // Rev 2 reads emu->buttonsPressed directly; US 1.0 caches it in pressed.
         if ((emu->buttonsPressed & 0x2000) && (sBorderFade == 0x40) && (sSgbBorderReady != 0) &&
             (sGbTowerUnlockTier != 0)) {
@@ -3504,11 +4043,11 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                 sNextBorderIndex = 0;
             }
             sBorderFade = -0x40;
-#if !defined(VERSION_US_REV2)
+#if !defined(VERSION_US_REV2) && !defined(VERSION_PAL_LATE)
             pressed = emu->buttonsPressed;
 #endif
         }
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_US_REV2) || defined(VERSION_PAL_LATE)
         if (emu->buttonsPressed & 1) {
 #else
         if (pressed & 1) {
@@ -3540,13 +4079,13 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
                 emu->speedMultiplier = i;
                 switch (sGbTowerUnlockTier) {
                     case 2:
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + 0x5D4),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5D4)),
                                               (u16*)(((i >= 2) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + 0x5E4),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5E4)),
                                               (u16*)(((i == 4) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
                         break;
                     case 1:
-                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + 0x5DA),
+                        GbEmu_BlitWithPixelOp((u16*)(sStatusBarImage + SPEED_LAMP_POS(0x5DA)),
                                               (u16*)(((i >= 2) ? 0xAC58 : 0xACB8) + sUiGraphics), 0, 8, 6);
                         break;
                 }
@@ -3650,12 +4189,12 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
 // page state and write-back delay tables, the cartridge variant (GbPak_DetectSupportedCartridgeVariant) and the UI
 // asset that starts with Pokémon Yellow's border.
 #include <stddef.h>
-const size_t Port_GbEmuOffsets[9] = {
+const size_t Port_GbEmuOffsets[10] = {
     offsetof(unk_D_8122B2C0, romImage),          0x12DF0,
     offsetof(unk_D_8122B2C0, ramSize),           offsetof(unk_D_8122B2C0, buttonsHeld),
     offsetof(unk_D_8122B2C0, sramPageSyncState), offsetof(unk_D_8122B2C0, sramPageSkipSync),
     offsetof(unk_D_8122B2C0, cartridgeVersion),  offsetof(unk_D_8122B2C0, unk_5C58),
-    offsetof(unk_D_8122B2C0, unk_5404),
+    offsetof(unk_D_8122B2C0, unk_5404),          offsetof(unk_D_8122B2C0, regPC),
 };
 
 /**

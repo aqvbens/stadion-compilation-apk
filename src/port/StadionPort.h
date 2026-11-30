@@ -21,6 +21,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include "rom_layouts.h" // PortRomVersion (plain C, <stdint.h> only)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -66,6 +68,79 @@ unsigned int Port_AcmdAddr(void* cmd, uintptr_t addr, int kind);
 void Port_GbAudioSubmit(const void* samples, uint32_t bytes);
 // Bytes still queued in the host's Game Boy Tower sound output.
 uint32_t Port_GbAudioQueuedBytes(void);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The loaded ROM (src/port/rom_version.cpp): the game is US Rev 2 code whatever the ROM
+// ---------------------------------------------------------------------------------------------------------------------
+
+// A link address read from the loaded ROM's own code (a fragment image) as the Rev 2 link address of the same symbol.
+// fragmentRom is the Rev 2 ROM offset of the fragment holding it, 0 for the main segment.
+uint32_t Port_RomCodeAddrToGame(uint32_t fragmentRom, uint32_t addr);
+uint32_t Port_RomToRaw(uint32_t gameOffset);              // src/port/rom_version.h
+uint32_t Port_RomRangeEndToRaw(uint32_t gameStart, uint32_t gameEnd);
+// The loaded ROM's release, a PortRomVersion (src/port/rom_layouts.h). The game is Rev 2 code for every ROM, except
+// where a European release changed the code itself (wider windows for longer words, other credits, quieter sound
+// while the battle music plays): there it takes that release's path, chosen with these at run time where the decomp
+// chooses with VERSION_FR and the like when it builds.
+int Port_RomVersion(void);
+#define PORT_VERSION_IS(v) (Port_RomVersion() == (v))
+#define PORT_VERSION_EU PORT_VERSION_IS(PORT_ROM_EU)
+#define PORT_VERSION_EU_REV1 PORT_VERSION_IS(PORT_ROM_EU_REV1)
+#define PORT_VERSION_FR PORT_VERSION_IS(PORT_ROM_FR)
+#define PORT_VERSION_DE PORT_VERSION_IS(PORT_ROM_DE)
+#define PORT_VERSION_ES PORT_VERSION_IS(PORT_ROM_ES)
+#define PORT_VERSION_IT PORT_VERSION_IS(PORT_ROM_IT)
+// the French, German, Spanish and Italian releases (the decomp's VERSION_FR || VERSION_DE || ...)
+#define PORT_VERSION_TRANSLATED (PORT_VERSION_FR || PORT_VERSION_DE || PORT_VERSION_ES || PORT_VERSION_IT)
+// every European release (VERSION_PAL)
+#define PORT_VERSION_PAL (PORT_VERSION_EU || PORT_VERSION_EU_REV1 || PORT_VERSION_TRANSLATED)
+// A segment address the code names (an image inside a UI archive, such as D_2001A20) as the loaded ROM keeps it: the
+// translated releases rearranged some archives (tools/gen_seg_syms.py).
+uintptr_t Port_SegSym(uintptr_t rev2);
+#define PORT_SEGSYM(addr) ((__typeof__(&*(addr)))Port_SegSym((uintptr_t)(addr)))
+// 0 when the Gallery cannot be entered: the French, German, Spanish and Italian cartridges have no Gallery graphics,
+// unless an English ROM was also provided (restored content, src/port/restored_content.cpp)
+int Port_GalleryAvailable(void);
+// Data the translated releases keep in their own copy of a fragment (images that carry text, which the port does not
+// keep): size bytes at link address vram, read once out of the loaded ROM's image of the fragment that Rev 2 keeps at
+// ROM offset fragmentRom and links at fragmentVram. NULL when the ROM is too short. Port_FragmentRomWords reads count
+// big-endian words as host u32s (the way the port's u32 arrays hold them); Port_FragmentRomWord reads one (0 if none).
+const void* Port_FragmentRomData(uintptr_t fragmentRom, uint32_t fragmentVram, uint32_t vram, uint32_t size);
+const uint32_t* Port_FragmentRomWords(uintptr_t fragmentRom, uint32_t fragmentVram, uint32_t vram, uint32_t count);
+uint32_t Port_FragmentRomWord(uintptr_t fragmentRom, uint32_t fragmentVram, uint32_t vram);
+// A file of a ROM archive that restored content takes from another release (src/port/restored_content.h): archiveRaw
+// is the archive's start as Port_RomToRaw marks it; sets *start (marked) and *size and returns 1, else 0.
+int Port_RestoredArchiveFile(uint32_t archiveRaw, int index, uint32_t* start, uint32_t* size);
+
+// The Nintendo Cups (nintendo_cup.cpp). Port_NcAvailable: a Japanese ROM was provided beside a western one, so the
+// stadium select screen offers Nintendo Cup '97, '98 and '99 beside the Poké Cup. Session mode 3 is the Poké Cup or,
+// while Port_NcIs99() is set, Nintendo Cup '99 (the stadium select screen and a resumed session set it).
+int Port_NcAvailable(void);
+int Port_NcIs99(void);
+void Port_NcSet99(int on);
+// The session mode, from Session_SetMode (Nintendo Cup '97 takes the Japanese rentals), and reading it back
+void Port_NcSetMode(int mode);
+int Port_NcMode(void);
+// A trainer archive file (archiveRaw: the archive's marked start) that the Nintendo Cups take from the Japanese ROM,
+// converted to the western layout: its bytes and size, or NULL for the loaded ROM's own.
+const void* Port_NcTrainerFile(uint32_t archiveRaw, int index, uint32_t* size);
+// The Nintendo Cups' text in the game's encoding and the chosen text language (translation/jp.csv)
+#define PORT_NC_TEXT_NAME_97 0
+#define PORT_NC_TEXT_NAME_98 1
+#define PORT_NC_TEXT_NAME_99 2
+#define PORT_NC_TEXT_DESC_97 3
+#define PORT_NC_TEXT_DESC_98 4
+#define PORT_NC_TEXT_DESC_99 5
+#define PORT_NC_TEXT_NO_CHAMPIONS 6
+const char* Port_NcText(int id);
+// Whether the chosen text language is Japanese (the cleared cup's name is then the Japanese ROM's picture)
+int Port_NcTextIsJapanese(void);
+// The cup names in the western message tables, for the Nintendo Cups (NULL: the table's own string)
+const char* Port_NcTableText(uint32_t table, uint32_t index);
+// The backgrounds archive file for a mode's pictures (`file`: the western table's), where the Nintendo Cups differ
+int Port_NcBackgroundFile(int mode, int file);
+// The marked offset of a Japanese ROM offset (0: no Japanese ROM)
+uint32_t Port_NcJapanRom(uint32_t jpOffset);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Input and saves (src/port/os_devices.cpp)
@@ -207,6 +282,7 @@ int Port_BattleBootScripted(int side);
 int Port_BattleBootMode(int* rule, int* ai);
 int Port_BattleBootThink(void);
 int Port_BattleBootArena(void); // the case's arena, or -1
+int Port_BattleBootRound2(void); // the case says the battle is Round 2's (Vs. Mewtwo: harder_mewtwo.c)
 int Port_BattleBootNextAction(int side, int consume, int* arg);
 void Port_BattleBootPhase(int phase);
 void Port_BattleBootFinished(void);
@@ -242,6 +318,167 @@ int Port_TextLanguageCount(void);
 const char* Port_TextLanguageName(int choice);
 int Port_TextLanguageChoice(void);
 void Port_TextLanguageSet(int choice);
+// The port's own string `id` (translation/port.csv) in the chosen text language, or the ROM's language when none is
+// chosen, in the game's encoding (as Port_TextLookup's); English when that cell is empty, `id` when there is none.
+const char* Port_TextPortString(const char* id);
+// `text` (the game's encoding) as UTF-8 into out (size bytes, always terminated): for the port's own windows (ImGui).
+// Returns the bytes written.
+int Port_TextToUtf8(const char* text, char* out, int size);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Announcer and subtitles (src/port/announcer.cpp, src/port/enhancements/subtitles.c; hippodrome-utils
+// docs/specs/SUBTITLES.md)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The announcer is about to play clip `id` (1-based) of its bank, at romOffset in the loaded ROM
+// (Audio_UpdateBattleAudioFrame): the offset to stream instead (the Japanese announcer's clip, a marked offset in the
+// Japanese ROM, where the restored content plays it). Publishes the line for the subtitles.
+uint32_t Port_AnnouncerClip(uint32_t id, uint32_t romOffset);
+// The row of the mode music table the battle's opening lines come from (Audio_SelectModeMusic: 10 and 11 are the
+// Nintendo Cups '97 and '98, whose own lines only the Japanese announcer has).
+void Port_AnnouncerModeRow(int row);
+// The subtitles setting (gPort.Subtitles): off, only for a line spoken in another language than the text's, or always.
+#define PORT_SUBTITLES_OFF 0
+#define PORT_SUBTITLES_NON_NATIVE 1
+#define PORT_SUBTITLES_ON 2
+int Port_SubtitlesSetting(void);
+void Port_SubtitlesSetSetting(int value);
+// Bumped by each line Port_AnnouncerClip publishes; the current line's subtitle in the text language (the game's
+// encoding), or NULL when it has none or the setting hides it. PORT_SUBTITLE_TEST=<EN_|JP_><hex id> pins a line.
+int Port_SubtitleSerial(void);
+int Port_SubtitleTestActive(void);
+const char* Port_SubtitleText(void);
+// The game side (subtitles.c): the subtitle box, drawn at the end of each frame (StageLoader_SetupFrame).
+void Port_SubtitlesDraw(void);
+// The options screen's row: its label and the values' names, in capitals, in the game's encoding.
+const char* Port_SubtitlesOptionLabel(void);
+const char* Port_SubtitlesOptionValue(int value);
+// A wide character's code point (for line breaking), or 0.
+uint32_t Port_TextWideCodePoint(uint32_t wide_index);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enhancements (src/port/enhancements/; hippodrome-utils docs/specs). Each hook does nothing while its option is off.
+// ---------------------------------------------------------------------------------------------------------------------
+
+struct BattleMon;
+struct TeamRoster;
+// Stat Exp difficulty (statexp_difficulty.c): the rental setting on the Pokémon select screen's rental roster as it
+// is loaded (fragment61 Rental_LoadRosterForMode); a setting (0 rental, 1 opponent) on a roster's Pokémon (Battle
+// Now's preset teams, Team_BuildQuickBattleTeams); the opponent setting on every COM roster as a battle starts
+// (BattleScene_Init, before Battle_SelectComRoster).
+void PortEnh_StatExpRentals(struct BattleMon* mons, int count);
+void PortEnh_StatExpRoster(struct TeamRoster* roster, int group);
+void PortEnh_StatExpBattleTeams(void);
+
+struct ActivePokemon;
+// A battle starts (BattleScene_Init, once its participants are set up) and, every frame the battle draws its HUD, after
+// it (battle_engine_messages.c Battle_RenderHud). battle_enhancements.c.
+void PortEnh_BattleBegin(void);
+void PortEnh_BattleFrame(void);
+// The battle's command menus (battle_menus.c): mid-battle move descriptions and order queueing.
+// BattleScene_HandlePlayerMoveSelection, before its C buttons; BattleScene_CollectPlayerAction, first (with the
+// command phase's frame count, sElapsedOrderSelectionTime) and last.
+void PortEnh_MoveMenuInput(struct ActivePokemon* a);
+void PortEnh_PlayerCommandBegin(struct ActivePokemon* a, struct ActivePokemon* foe, float elapsed_frames);
+void PortEnh_PlayerCommandEnd(struct ActivePokemon* a);
+// The side summary bars and speed estimates (battle_enhancements.c): who acts first, once Battle_StartTurn has the
+// order (-1 from BattleScene_InitializeSwitchActions: a side switches, Speed decided nothing); the acting Pokémon
+// attempts a move (ProcessBattleTurn, after the inability-to-act checks); the move's presentation starts
+// (BattleScene_ActionSetupCameraStep, as its message box opens), which reveals the attempted move on its card.
+void PortEnh_TurnOrder(int first_side);
+void PortEnh_MoveAttempted(void);
+void PortEnh_MoveStart(void);
+// The battle order screen (battle_order_select.c): the summary bars show both parties there too. Each frame it draws
+// (BattleMenu_UpdateOrderSelect, after the screen), and once it has closed (BattleMenu_RunOrderSelectScreen).
+// The frame receives each human side's required pick count and current roster-slot mask; COM sides have count 0.
+// PortEnh_OrderSelectBackdrop: in widescreen its tiled background goes on into the sides of the picture (with the
+// image the screen tiles), so the bars there sit on the screen's own background; nothing at 4:3.
+void PortEnh_OrderSelectFrame(const uint8_t required[2], const uint8_t picked[2]);
+void PortEnh_OrderSelectEnd(void);
+// More room for display list buffers (Gfx_InitDisplayListBuffers' size) for the summary bars' card models.
+uint32_t PortEnh_OrderSelectDisplayListRoom(void);
+uint32_t PortEnh_BattleDisplayListRoom(void);
+void PortEnh_OrderSelectBackdrop(const void* image);
+// Per-card effect state active while card_models.c renders a summary-bar card model (NULL during normal rendering).
+// Keeps card models isolated from battle's shared model_callback_library globals and freezes effects when held/fainted.
+typedef struct PortEnhCardParticle {
+    int16_t active;
+    int16_t padding0;
+    float position[3];
+    float velocity[3];
+    float scale[3];
+    int16_t age;
+    int16_t padding1;
+} PortEnhCardParticle;
+typedef struct PortEnhCardEffect {
+    int32_t frame;
+    int16_t scrollOffset;
+    uint8_t shouldStep;
+    uint8_t particlesSeeded;
+    int32_t textureNodeIndex;
+    int32_t particleNodeIndex;
+    int32_t particleDrawCount;
+    uint32_t randomState;
+    PortEnhCardParticle particles[10];
+} PortEnhCardEffect;
+PortEnhCardEffect* PortEnh_ActiveCardEffect(void);
+uint32_t PortEnh_CardEffectRandom(PortEnhCardEffect* effect);
+// Hue choice (hue_picker.c). PortEnh_HueShift: the hue to build `mon`'s model and icon with, `game_shift` being the
+// game's own (Model_ComputeNicknameColorVariant); PortEnh_HueBypass(1) keeps the game's own for the calls until
+// PortEnh_HueBypass(0) (a Hall of Fame record, which has no DVs). The team select screens' Pokémon card
+// (TeamSelection_Preview): PortEnh_HuePickerInput takes its L / R / Z and stick, 1 when the hue changed (the card then
+// rebuilds the model and the icon); PortEnh_HuePickerDraw draws the hue bar over the card's model picture.
+int16_t PortEnh_HueShift(struct BattleMon* mon, int16_t game_shift);
+void PortEnh_HueBypass(int on);
+int PortEnh_HuePickerInput(struct BattleMon* mon, uint16_t pressed, float stick_x);
+void PortEnh_HuePickerDraw(int x, int y, int w, int h, struct BattleMon* mon);
+// Trainer memory (stadion_trainer_memory.c, memory_screen.c). Team_LoadOpponentPreset has loaded the COM trainer (its
+// name and team go into the memory). The screen right before the player picks their Game Boy or rental Pokémon
+// (TeamSelection_RunModal, each frame after Controller_PollInputs): the choosing player's C button opens the memory
+// screen; while it is open it takes the buttons (it clears them, so the screen under it sees none).
+// PortEnh_MemoryScreenEnd: that screen has closed.
+void PortEnh_TmTrainerLoaded(void);
+void PortEnh_MemoryScreenFrame(void);
+void PortEnh_MemoryScreenEnd(void);
+// Rival bug fix (rival_fix.c). RegisteredTeam_Register: the source the player picked for the new registered team (0-3
+// a Game Boy, 4 the rentals); func_8420DBA0: that team (an unk_D_84229EB0_00024) has been written to the save;
+// Team_CommitSelectionToTrainer: a registered team was picked (its gbStarterChoice comes from the side file).
+void PortEnh_RivalRegisterSource(int source);
+void PortEnh_RivalTeamSaved(void* team);
+void PortEnh_RivalTeamPicked(void* team);
+// Harder vs Mewtwo (src/port/enhancements/harder_mewtwo.c, heal_bell.c; hippodrome-utils
+// docs/specs/game_specific/1/HARDER_VS_MEWTWO.md). The ActivePokemon arguments are void* here so the port's C++ can
+// include this header; each hook does nothing outside the harder Vs. Mewtwo battle.
+// the moves Mewtwo knows in the harder battle; Heal Bell, the move gMoveData gains after Struggle (165), and its effect
+// (the free slot after Disable's 0x56)
+#define MEWTWO_MOVES 12
+#define PORT_MOVE_HEAL_BELL 166
+#define PORT_EFFECT_HEAL_BELL 0x57
+void PortEnh_MewtwoBattleBegin(void);
+int PortEnh_MewtwoActive(void);
+int PortEnh_MewtwoFreezeImmune(void* target);       // BattleEffect_SecondaryStatusChance: Mewtwo can't be frozen
+void PortEnh_MewtwoTransformed(void* user_runtime, void* target_active); // Transform on it: the vanilla moveset
+void PortEnh_MewtwoLegality(void* active);          // after the illegality mask: Earthquake and Heal Bell are legal
+int PortEnh_MewtwoChooseAction(void* cpu, int game_choice); // BattleScene_TriggerCpuChoice: the rule tables' slot
+int PortEnh_MewtwoSkipResidual(void);               // Battle_ResolveMonAction: 1 to hold residual damage
+void PortEnh_MewtwoActionResolved(void);            // after it
+int PortEnh_MewtwoActAgainPending(void);            // where Mewtwo's action ends: its second action is due
+int PortEnh_MewtwoActAgain(void);                   // 1 when it resolved the second action (the phase is set)
+int PortEnh_MewtwoPassAction(void);                 // ProcessBattleTurn: 1 for the skipped action's caption
+void PortEnh_MewtwoRevealPending(void);             // the action's presentation starts
+int PortEnh_MewtwoIsCard(int side);
+int PortEnh_MewtwoCardMoves(uint16_t* moves, int max);
+// Heal Bell (src/port/enhancements/heal_bell.c): its effect (sMoveEffectHandlers' 0x57), the presentation stand-in
+// once the move has resolved, the bell (drawn with the battle's effects) and its melody (mixed into the game's sound)
+void PortEnh_HealBellEffect(void);
+void PortEnh_HealBellResolved(void);
+int PortEnh_HealBellPresenting(void* active);
+void PortEnh_HealBellStart(void* active);
+int PortEnh_HealBellBusy(void);
+int PortEnh_HealBellSettled(int row_settled);
+void PortEnh_HealBellReset(void);
+void PortEnh_HealBellDraw(void);
+void PortEnh_HealBellMix(int16_t* samples, int frames, int rate);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Hooks the game implements for the port
@@ -267,9 +504,11 @@ uint8_t Font_MapGlyphCode(uint16_t index);
 // The GB Tower's Transfer Pak handle (an OSPfs): it gets a Japanese cartridge's battery RAM as it is, not the
 // international view the rest of Stadium reads (src/port/transfer_pak.cpp, gb_jp_save.h).
 void Port_GbPakRawSave(void* pfs);
+// A controller port's menu gradient, top and bottom colours as RGB (battle_engine_hud.c), for the enhancements' windows.
+void BattleHud_PortMenuColors(int port, uint8_t start[3], uint8_t end[3]);
 // Field offsets of the Game Boy Tower's emulator context, used by src/port/gb_core.c
 // (game/src/fragments/gb_tower_emulator/gb_tower_emulator_7F9A0.c).
-extern const size_t Port_GbEmuOffsets[9];
+extern const size_t Port_GbEmuOffsets[10];
 
 #ifdef __cplusplus
 }
