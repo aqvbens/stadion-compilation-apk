@@ -314,7 +314,7 @@ target_compile_options(stadium_game PRIVATE
 # libultra runtime for the game (threads, message queues, devices). This target sees the game's SDK shim
 # headers (src/port/sdk/ultra64.h etc.); the LUS-facing code in the executable must not, because libultraship
 # headers include <ultra64.h> themselves.
-add_library(port_os STATIC src/port/rom_version.cpp src/port/generated/rom_layouts.c src/port/generated/seg_syms.c src/port/os_thread.cpp src/port/fiber.cpp src/port/os_devices.cpp src/port/transfer_pak.cpp src/port/gb_audio_out.cpp src/port/audio_out.cpp src/port/sound_settings.cpp src/port/audio_hle.cpp src/port/gb_core.c
+add_library(port_os STATIC src/port/rom_version.cpp src/port/generated/rom_layouts.c src/port/generated/seg_syms.c src/port/os_thread.cpp src/port/fiber.cpp src/port/os_devices.cpp src/port/transfer_pak.cpp src/port/gb_jp_save.cpp src/port/gb_audio_out.cpp src/port/audio_out.cpp src/port/sound_settings.cpp src/port/audio_hle.cpp src/port/gb_core.c
   src/port/jpeg_task.cpp src/port/gfx_translate.cpp)
 if(EMSCRIPTEN)
   target_sources(port_os PRIVATE src/port/web_audio.cpp) # sound output through an AudioWorklet (web_audio.h)

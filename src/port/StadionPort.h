@@ -501,6 +501,9 @@ uintptr_t Port_DlBufferBase(void);
 // The ROM font's glyph for a byte, 0 for none (game/src/graphics_textures.c): text_lookup.cpp keeps a character as
 // one byte only where the font draws it.
 uint8_t Font_MapGlyphCode(uint16_t index);
+// The GB Tower's Transfer Pak handle (an OSPfs): it gets a Japanese cartridge's battery RAM as it is, not the
+// international view the rest of Stadium reads (src/port/transfer_pak.cpp, gb_jp_save.h).
+void Port_GbPakRawSave(void* pfs);
 // A controller port's menu gradient, top and bottom colours as RGB (battle_engine_hud.c), for the enhancements' windows.
 void BattleHud_PortMenuColors(int port, uint8_t start[3], uint8_t end[3]);
 // Field offsets of the Game Boy Tower's emulator context, used by src/port/gb_core.c
