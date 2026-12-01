@@ -159,7 +159,7 @@ s32 BattlePrepBadgeAward_DrawPlate(s32 callback_phase, unk_func_80011B94* node) 
         gSPSegment(gDisplayListHead++, 0x0F,
                    // PORT: a table of big-endian segmented addresses in ROM data (all three badge tables below)
                    (uintptr_t)Memmap_GetSegmentVaddr(PORT_BE32(*(s32*)(badge_award->plateTextures + plate_index * 4))));
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -181,7 +181,7 @@ s32 BattlePrepBadgeAward_DrawMedal(s32 callback_phase, unk_func_80011B94* node) 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F,
                    (uintptr_t)Memmap_GetSegmentVaddr(PORT_BE32(*(s32*)(badge_award->medalTextures + medal_index * 4))));
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -208,7 +208,7 @@ s32 BattlePrepBadgeAward_DrawSmokePuff(s32 callback_phase, unk_func_80011B94* no
                        // wild address)
                        (uintptr_t)Memmap_GetSegmentVaddr(PORT_BE32(
                            ((s32*)badge_award->smokePuffTextures)[badge_award->smokePuffFrames[puff_index]])));
-            gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+            gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
             GeoRender_ApplyMaterialState();
 
@@ -240,7 +240,7 @@ s32 BattlePrepBadgeAward_DrawShockwave(s32 callback_phase, unk_func_80011B94* no
 
             gDPPipeSync(gDisplayListHead++);
             gDPSetEnvColor(gDisplayListHead++, 0, 0, 255, alpha);
-            gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+            gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
             GeoRender_ApplyMaterialState();
         }
@@ -283,7 +283,7 @@ void BattlePrepBadgeAward_FlipInStep(BattlePrepBadgeAward* badge_award) {
         for (i = 0; i < 8; i++) {
             ModelRenderer_ClearDisplayObject(&badge_award->displayObjects[i]);
             BattlePrep_ResetDisplayObject(&badge_award->displayObjects[8 + i]);
-            Model_InitDisplayObject(&badge_award->displayObjects[i], 0, 0, badge_award->plateGeo);
+            Model_InitDisplayObject(&badge_award->displayObjects[i], 0, 0, &badge_award->plateGeo->node);
             badge_award->displayObjects[i].rotation.y = 0;
             badge_award->displayObjects[i].node.callbackArg = badge_award;
         }
@@ -402,7 +402,7 @@ void BattlePrepBadgeAward_SpawnTwinkle(BattlePrepBadgeAward* badge_award, Displa
 
     if (medal_index < gSessionContext.roundOrDemoId) {
         if (display_object->node.children == NULL) {
-            Model_InitDisplayObject(display_object, 2, 0, badge_award->twinkleGeo);
+            Model_InitDisplayObject(display_object, 2, 0, &badge_award->twinkleGeo->node);
         }
 
         angle = MathUtil_Random16();
@@ -517,7 +517,7 @@ void BattlePrepBadgeAward_StartFlipIn(BattlePrepBadgeAward* badge_award, Display
     badge_award->state = 1;
 
     for (i = 0; i < 8; i++) {
-        Model_InitDisplayObject(&badge_award->displayObjects[8 + i], 0, 0, badge_award->plateGeo);
+        Model_InitDisplayObject(&badge_award->displayObjects[8 + i], 0, 0, &badge_award->plateGeo->node);
         badge_award->displayObjects[8 + i].rotation.y = -0x8000;
         badge_award->displayObjects[8 + i].node.callbackArg = badge_award;
     }

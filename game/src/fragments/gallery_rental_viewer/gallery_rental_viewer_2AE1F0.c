@@ -24,8 +24,8 @@ typedef struct unk_D_83806778 {
 } unk_D_83806778; // size = 0x14
 
 static GraphNode* D_83805670;
-static ModelNodeView* D_83805678[6];
-static ModelNodeView* D_83805690;
+static GraphNode* D_83805678[6];
+static GraphNode* D_83805690;
 static DisplayObject D_83805698[2][6];
 static unk_D_83806778 D_83806778[4];
 static u8* D_838067C8[4];
@@ -235,6 +235,7 @@ s32 Gallery_RentalViewerNodePostCallback(s32 arg0, GraphNode* arg1) {
     u8* var_a3;
 
     if (arg0 == 5) {
+#if !defined(VERSION_PAL)
         switch (D_8006F09C->node.callbackArg) {
             case 0:
                 // clang-format off
@@ -277,6 +278,7 @@ s32 Gallery_RentalViewerNodePostCallback(s32 arg0, GraphNode* arg1) {
         gSPDisplayList(gDisplayListHead++, arg1->callbackArg);
 
         GeoRender_ApplyMaterialState();
+#endif
     }
     return 0;
 }
@@ -378,7 +380,7 @@ void Gallery_RentalViewerUpdatePortIcons(void) {
 void Gallery_RentalViewerInitScene(void) {
     MainPoolState* temp_s1;
     s32 i;
-    ModelNodeView* temp_v0_2;
+    GraphNode* temp_v0_2;
     DisplayObject* ptr;
 
     temp_s1 = MainPool_AllocState(main_pool_get_available(), 0);

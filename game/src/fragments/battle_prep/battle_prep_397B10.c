@@ -528,7 +528,7 @@ static Vtx D_84B110C0[] = {
     VTX(32, -16, 0, 256, 0, 0xFF, 0xFF, 0xFF, 0xFF),    VTX(32, 16, 0, 256, 0, 0xFF, 0xFF, 0xFF, 0xFF),
 };
 #define D_84B111C0 (D_84B110C0 + 16)
-static Gfx D_84B113C0[] = {
+Gfx D_84B113C0[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsSPVertex(D_84B110C0, 16, 0),
@@ -549,7 +549,7 @@ static Gfx D_84B113C0[] = {
     gsSP2Triangles(12, 13, 14, 0, 12, 14, 15, 0),
     gsSPEndDisplayList(),
 };
-static Gfx D_84B114F8[] = {
+Gfx D_84B114F8[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsDPSetCombineLERP(PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, ENVIRONMENT, 0, 0, 0, 0, COMBINED,
                        COMBINED, 0, PRIM_LOD_FRAC, 0),
@@ -573,7 +573,7 @@ static Gfx D_84B114F8[] = {
     gsSP2Triangles(28, 29, 30, 0, 28, 30, 31, 0),
     gsSPEndDisplayList(),
 };
-static uintptr_t D_84B11640[] = {
+uintptr_t D_84B11640[] = {
     // PORT64: holds addresses
     0x17000000,
     0x00000000,
@@ -617,7 +617,7 @@ static uintptr_t D_84B11640[] = {
     0x01000000,
 };
 // PORT: one array (the N64 layout): the game indexes across these symbols
-static Vtx D_84B116E0[] = {
+Vtx D_84B116E0[] = {
     VTX(-32, 48, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF),       VTX(-32, 16, 0, 0, 1024, 0xFF, 0xFF, 0xFF, 0xFF),
     VTX(32, 16, 0, 2048, 1024, 0xFF, 0xFF, 0xFF, 0xFF),  VTX(32, 48, 0, 2048, 0, 0xFF, 0xFF, 0xFF, 0xFF),
     VTX(-32, 16, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF),       VTX(-32, -16, 0, 0, 1024, 0xFF, 0xFF, 0xFF, 0xFF),
@@ -642,7 +642,7 @@ static Vtx D_84B116E0[] = {
     VTX(32, -40, 0, 256, 0, 0xFF, 0xFF, 0xFF, 0xFF),     VTX(32, 40, 0, 256, 0, 0xFF, 0xFF, 0xFF, 0xFF),
 };
 #define D_84B117A0 (D_84B116E0 + 12)
-static Gfx D_84B119A0[] = {
+Gfx D_84B119A0[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsSPVertex(D_84B116E0, 20, 0),
@@ -658,7 +658,7 @@ static Gfx D_84B119A0[] = {
     gsSP2Triangles(8, 9, 10, 0, 8, 10, 11, 0),
     gsSPEndDisplayList(),
 };
-static Gfx D_84B11A88[] = {
+Gfx D_84B11A88[] = {
     gsSPSetGeometryMode(G_CULL_BACK),
     gsDPSetCombineLERP(PRIMITIVE, ENVIRONMENT, TEXEL0, ENVIRONMENT, TEXEL0, 0, ENVIRONMENT, 0, 0, 0, 0, COMBINED,
                        COMBINED, 0, PRIM_LOD_FRAC, 0),
@@ -702,7 +702,7 @@ s32 BattlePrepBanner_DrawPlate(s32 event, unk_func_80011B94* display_node) {
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)banner->plateTexture);
-        gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -722,7 +722,7 @@ s32 BattlePrepBanner_DrawTitle(s32 event, unk_func_80011B94* display_node) {
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)banner->titleTexture);
-        gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -743,7 +743,7 @@ s32 BattlePrepBanner_DrawRoundLabel(s32 event, unk_func_80011B94* display_node) 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)banner->roundLabelTexture);
         gSPSegment(gDisplayListHead++, 0x0E, (uintptr_t)banner->roundNumberTexture);
-        gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -762,7 +762,7 @@ s32 BattlePrepBanner_DrawDivision(s32 event, unk_func_80011B94* display_node) {
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)banner->divisionTexture);
-        gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -1110,7 +1110,7 @@ void BattlePrepBanner_Update(BattlePrepBanner* banner) {
  * Sets up object 0 as the plaque background (plateLayout) at (x, y, -289).
  */
 void BattlePrepBanner_InitPlate(BattlePrepBanner* banner, s16 x, s16 y) {
-    Model_InitDisplayObject(banner->displayObjects, 0, 0, banner->plateLayout);
+    Model_InitDisplayObject(banner->displayObjects, 0, 0, &banner->plateLayout->node);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects->position, x, y, -289.0f);
 }
 
@@ -1131,8 +1131,8 @@ void BattlePrepBanner_InitTitleCopy(BattlePrepBanner* banner, s16 copy, s16 x, s
     object_index = (copy * 2) + 1;
     if (is_lead) {}
 
-    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, banner->titleTopLayout);
-    Model_InitDisplayObject(&banner->displayObjects[object_index + 1], is_lead, 0, banner->titleBottomLayout);
+    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, &banner->titleTopLayout->node);
+    Model_InitDisplayObject(&banner->displayObjects[object_index + 1], is_lead, 0, &banner->titleBottomLayout->node);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects[object_index].position, x, y, -289.0f);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects[object_index + 1].position, x, y, -289.0f);
 
@@ -1159,7 +1159,7 @@ void BattlePrepBanner_InitRoundLabelCopy(BattlePrepBanner* banner, s16 copy) {
         is_lead = 0;
     }
 
-    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, banner->roundLabelLayout);
+    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, &banner->roundLabelLayout->node);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects[object_index].position, -320.0f, 48.0f, -289.0f);
 
     if (copy == 3) {
@@ -1183,7 +1183,7 @@ void BattlePrepBanner_InitClearLabelCopy(BattlePrepBanner* banner, s16 copy) {
         is_lead = 0;
     }
 
-    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, banner->clearLabelLayout);
+    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, &banner->clearLabelLayout->node);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects[object_index].position, 320.0f, 0.0f, -289.0f);
 
     if (copy == 3) {
@@ -1207,7 +1207,7 @@ void BattlePrepBanner_InitDivisionCopy(BattlePrepBanner* banner, s16 copy) {
         is_lead = 0;
     }
 
-    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, banner->divisionLayout);
+    Model_InitDisplayObject(&banner->displayObjects[object_index], is_lead, 0, &banner->divisionLayout->node);
     Vec3f_SetComponentsDuplicate(&banner->displayObjects[object_index].position, -320.0f, 48.0f, -289.0f);
 
     if (copy == 3) {
@@ -1490,7 +1490,7 @@ s32 OpponentLadder_DrawCupSlot(s32 event, unk_func_80011B94* display_node) {
     if (event == 5) {
         ladder = (OpponentLadder*)D_8006F09C->node.callbackArg;
         column = ((D_8006F09C->effectSlot - ladder->displayObjects->effectSlot) % 8) - 4;
-        slot = (display_node->display_node_header.callbackArg * 4) + column;
+        slot = (display_node->node.callbackArg * 4) + column;
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)ladder->portraits[slot]);
@@ -1516,7 +1516,7 @@ s32 OpponentLadder_DrawCupHighlight(s32 event, unk_func_80011B94* display_node) 
     if (event == 5) {
         ladder = (OpponentLadder*)D_8006F09C->node.callbackArg;
         column = ((D_8006F09C->effectSlot - ladder->displayObjects->effectSlot) % 8) - 4;
-        slot = column + display_node->display_node_header.callbackArg * 4;
+        slot = column + display_node->node.callbackArg * 4;
 
         if ((ladder->highlightCurrent != 0) && ((slot + 1) == gSessionContext.roundOrDemoId)) {
             // clang-format off
@@ -1554,7 +1554,7 @@ s32 OpponentLadder_DrawCastleSlot(s32 event, unk_func_80011B94* display_node) {
         gDPPipeSync(gDisplayListHead++);
 
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)ladder->castleCards[slot]->img_p);
-        gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -1588,7 +1588,7 @@ s32 OpponentLadder_DrawCastleHighlight(s32 event, unk_func_80011B94* display_nod
 
             gDPSetPrimColor(gDisplayListHead++, 0, D_8006F09C->lodFraction, 200, 200, 30, alpha); // #C8C81E
             gDPSetEnvColor(gDisplayListHead++, 200, 30, 30, alpha);                               // #C81E1E
-            gSPDisplayList(gDisplayListHead++, display_node->display_node_header.callbackArg);
+            gSPDisplayList(gDisplayListHead++, display_node->node.callbackArg);
 
             GeoRender_ApplyMaterialState();
             D_84B11C1C += 0x800;

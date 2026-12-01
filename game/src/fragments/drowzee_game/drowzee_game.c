@@ -696,7 +696,7 @@ void DrowzeeGame_DrawFrame(s32 arg0) {
         GeoRender_AdvanceFrameCounter();
     }
 
-    Geo_RenderRootNode(D_87B000E8);
+    Geo_RenderRootNode(&D_87B000E8->node);
 
     if (D_8780FC98 == 0) {
         DrowzeeGame_DrawTutorialScreen(arg0);
@@ -845,7 +845,7 @@ void DrowzeeGame_ShowResultText(void) {
 }
 
 void DrowzeeGame_InitCamera(void) {
-    D_87B000EC = D_87B000E8->node.children;
+    D_87B000EC = (CameraNode*)D_87B000E8->node.children;
 
     D_87B000F0 = 0x900;
     D_87B000F2 = 0;

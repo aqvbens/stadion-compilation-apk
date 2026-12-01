@@ -319,7 +319,7 @@ s32 MagikarpGame_ReadInputs(void) {
 }
 
 void MagikarpGame_InitCamera(void) {
-    D_86002F38 = D_86002F34->node.children;
+    D_86002F38 = (CameraNode*)D_86002F34->node.children;
     MiniCam_SetActive(D_86002F38);
     D_86002F3C = 0x600;
     D_86002F3E = 0;
@@ -586,7 +586,7 @@ void MagikarpGame_DrawFrame(s32 arg0) {
     }
 
     Widget_CountdownUpdate();
-    Geo_RenderRootNode(D_86002F34);
+    Geo_RenderRootNode(&D_86002F34->node);
     gDisplayListHead = MiniCam_ApplyProjection(gDisplayListHead);
     MagikarpGame_DrawScoreMarkers();
 

@@ -19,7 +19,6 @@ extern u8 D_3022A00[];
 extern u8 D_3024300[];
 extern u8 D_3025C00[];
 extern u8 D_3027500[];
-extern u8 D_3028E00[];
 #endif
 
 #if defined(VERSION_JP)
@@ -229,7 +228,7 @@ s32 BattlePrepResultBanner_DrawWinOrLoseLabel(s32 callback_phase, unk_func_80011
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(texture));
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -250,7 +249,7 @@ s32 BattlePrepResultBanner_DrawWinOrLoseLabel(s32 callback_phase, unk_func_80011
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(texture)); // PORT64: host pointer, no physical mask
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -285,7 +284,7 @@ s32 BattlePrepResultBanner_DrawTieLabel(s32 callback_phase, unk_func_80011B94* n
 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(texture)); // PORT64: host pointer, no physical mask
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -298,7 +297,7 @@ s32 BattlePrepResultBanner_DrawTieLabel(s32 callback_phase, unk_func_80011B94* n
     if (callback_phase == 5) {
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)Memmap_GetSegmentVaddr(D_3020800));
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -319,7 +318,7 @@ s32 BattlePrepResultBanner_DrawSmokePuff(s32 callback_phase, unk_func_80011B94* 
         gDPPipeSync(gDisplayListHead++);
         gSPSegment(gDisplayListHead++, 0x0F, (uintptr_t)smoke_puff->texture);
         gDPSetEnvColor(gDisplayListHead++, smoke_puff->color.r, smoke_puff->color.g, smoke_puff->color.b, 255);
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -336,7 +335,7 @@ void BattlePrepResultBanner_InitSmokePuff(ResultBannerSmokePuff* smoke_puff, unk
     smoke_puff->angle = angle;
     smoke_puff->color.r = 0x50;
     smoke_puff->color.g = 0x64;
-    Model_InitDisplayObject(smoke_puff->displayObject, 0, 0, geo);
+    Model_InitDisplayObject(smoke_puff->displayObject, 0, 0, &geo->node);
     Vec3f_SetComponentsDuplicate(&smoke_puff->displayObject->scale, 2.0f, 2.0f, 2.0f);
     smoke_puff->displayObject->node.callbackArg = smoke_puff;
 #if defined(VERSION_JP)
@@ -386,7 +385,7 @@ s32 BattlePrepResultBanner_DrawStarParticle(s32 callback_phase, unk_func_80011B9
 
         gDPPipeSync(gDisplayListHead++);
         gDPSetEnvColor(gDisplayListHead++, star->color.r, star->color.g, star->color.b, star->color.a);
-        gSPDisplayList(gDisplayListHead++, node->display_node_header.callbackArg);
+        gSPDisplayList(gDisplayListHead++, node->node.callbackArg);
 
         GeoRender_ApplyMaterialState();
     }
@@ -402,7 +401,7 @@ void BattlePrepResultBanner_InitStarParticle(ResultBannerStar* star, unk_D_86002
     star->timer = 0;
     star->mode = 0;
     star->angle = angle;
-    Model_InitDisplayObject(star->displayObject, 2, 0, geo);
+    Model_InitDisplayObject(star->displayObject, 2, 0, &geo->node);
     star->displayObject->node.callbackArg = star;
 #if defined(VERSION_JP)
     // JP throws the stars on a circle instead of a 2:1 ellipse.
@@ -421,7 +420,7 @@ void BattlePrepResultBanner_SpawnTrailCopy(ResultBannerStar* trail, ResultBanner
     trail->timer = 0;
     trail->mode = 1;
     trail->color = star->color;
-    Model_InitDisplayObject(trail->displayObject, 1, 0, &star->displayObject->node.children->node);
+    Model_InitDisplayObject(trail->displayObject, 1, 0, star->displayObject->node.children);
     trail->displayObject->node.callbackArg = trail;
     trail->displayObject->position = star->displayObject->position;
     trail->displayObject->scale = star->displayObject->scale;
@@ -437,7 +436,7 @@ void BattlePrepResultBanner_SpawnFlashCopy(ResultBannerStar* flash, ResultBanner
     flash->angle = star->angle + angle_offset;
 
     Color_SetRGBA(&flash->color, 0xFF, 0xFF, 0xFF, 0xFF);
-    Model_InitDisplayObject(flash->displayObject, 1, 0, &star->displayObject->node.children->node);
+    Model_InitDisplayObject(flash->displayObject, 1, 0, star->displayObject->node.children);
     flash->displayObject->node.callbackArg = flash;
     flash->displayObject->position = star->displayObject->position;
     Vec3f_SetComponentsDuplicate(&flash->displayObject->scale, 0.5f, 0.5f, 0.5f);
@@ -452,7 +451,7 @@ void BattlePrepResultBanner_SpawnScatterParticle(ResultBannerStar* star, unk_D_8
     star->mode = 3;
     Color_SetRGBA(&star->color, 0xFF, 0xFF, 0xC8, 0xFF);
     star->color.b = (MathUtil_Random16() % 200) + 0x32;
-    Model_InitDisplayObject(star->displayObject, 2, 0, geo);
+    Model_InitDisplayObject(star->displayObject, 2, 0, &geo->node);
     Vec3f_SetComponentsDuplicate(&star->displayObject->scale, 0.6f, 0.6f, 0.6f);
     star->displayObject->node.callbackArg = star;
     star->displayObject->position.x = ((MathUtil_Random_ZeroOne() - 0.5f) * 50.0f) + origin->x;
@@ -1035,8 +1034,8 @@ void BattlePrepResultBanner_Launch(ResultBanner* result_banner, DisplayObject* b
 
     result_banner->banner = banner_object;
     result_banner->particleObjects = particle_objects;
-    Model_InitDisplayObject(banner_object, 1, 0, result_banner->bannerGeo);
-    Model_InitDisplayObject(&result_banner->banner[1], 1, 0, result_banner->bannerGeo);
+    Model_InitDisplayObject(banner_object, 1, 0, &result_banner->bannerGeo->node);
+    Model_InitDisplayObject(&result_banner->banner[1], 1, 0, &result_banner->bannerGeo->node);
     result_banner->banner[0].node.callbackArg = result_banner;
     result_banner->banner[1].node.callbackArg = result_banner;
 
@@ -1093,7 +1092,7 @@ void BattlePrepResultBanner_Launch(ResultBanner* result_banner, DisplayObject* b
 
     result_banner->banner = banner_object;
     result_banner->particleObjects = particle_objects;
-    Model_InitDisplayObject(banner_object, 1, 0, result_banner->bannerGeo);
+    Model_InitDisplayObject(banner_object, 1, 0, &result_banner->bannerGeo->node);
     result_banner->banner->node.callbackArg = result_banner;
 
     if (result_banner->outcome == -1) {

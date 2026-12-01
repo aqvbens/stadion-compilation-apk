@@ -30,9 +30,6 @@ extern u32 D_030397C0[];
 extern u32 D_0303A400[];
 extern u32 D_0303B040[];
 extern u32 D_0303D500[];
-extern u32 D_03040580[];
-extern u32 D_03040980[];
-extern u32 D_03040D80[];
 extern u32 D_03041FC0[];
 extern u32 D_03043520[];
 extern u32 D_03043C40[];
@@ -3174,7 +3171,7 @@ void func_86C034F8(void) {
 }
 
 void miniEkansInitCam(void) {
-    D_87906054 = D_87906050->node.children;
+    D_87906054 = (CameraNode*)D_87906050->node.children;
 
     miniCameraXRot = 0x1800;
     miniCameraYRot = 0;

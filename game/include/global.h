@@ -17,7 +17,6 @@
 #include "string.h"
 #include "math.h"
 
-struct ModelAssetNode;
 
 typedef union arg1_func_80010CA8 {
     struct {
@@ -35,7 +34,7 @@ typedef struct ModelAnimationBank {
     /* 0x04 */ u8 transformCount;
     /* 0x05 */ u8 eventTrackCount;
     /* 0x06 */ char pad6[2];
-    /* 0x08 */ struct ModelNodeView** nodes;
+    /* 0x08 */ struct GraphNode** nodes; // Geo layouts; Fragment_ProcessGeoLayout replaces each with its root node.
     /* 0x0C */ s32* transformTracks;
     /* 0x10 */ s32* eventTracks;
     /* 0x14 */ struct ModelAnimationBank* (*entryPoint)(s32, s32);
@@ -49,12 +48,12 @@ typedef struct ModelLoadContext {
     /* 0x00 */ u8 flags;
     /* 0x01 */ u8 pendingLoads;
     /* 0x02 */ u8 bufferIndex;
-    /* 0x04 */ void* modelBuffers[5]; // PORT64: pointers (were s32)
+    /* 0x04 */ void* modelBuffers[5]; // Pool memory handed to the loader thread as unk_func_80019600.pool.
     /* 0x18 */ void* backgroundBuffer;
     /* 0x1C */ s32 modelSize;
     /* 0x20 */ s32 backgroundSize;
     /* 0x24 */ ModelLoadResult* loadedModel;
-    /* 0x28 */ void* loadedBackground;
+    /* 0x28 */ struct arg1_func_80019420** loadedBackground; // Resource-table list from PokeIcon_LoadMultipleModels.
     /* 0x2C */ arg1_func_80010CA8 colorVariant;
     /* 0x30 */ OSMesgQueue modelQueue;
     /* 0x48 */ OSMesg modelMessage;
@@ -64,32 +63,20 @@ typedef struct ModelLoadContext {
     /* 0x6C */ char pad6C[0x4];
 } ModelLoadContext; // size = 0x70
 
-typedef struct ModelNodeView {
-    // Legacy graph-header view: preserve pointer declarations for matching.
-    // The four-slot overlay is also indexed by asset callers; its full role is unresolved.
-    /* 0x00 */ struct ModelNodeView* unk_00[4];
-    /* 0x10 */ struct ModelAssetNode* callback;
-    /* 0x14 */ ModelLoadContext* callbackArg;
-} ModelNodeView; // size >= 0x18
+struct GraphNode;
+typedef s32 (*GraphNodeCallback)(s32 event, struct GraphNode* node);
 
-typedef struct ModelAssetNode {
-    /* 0x00 */ ModelNodeView node;
-    /* 0x18 */ char unk_18[0x10];
-    /* 0x28 */ ModelBankCallback getAnimationBank;
-} ModelAssetNode; // size >= 0x2C
-
-typedef struct DisplayNodeHeader {
-    // Layout-compatible with GraphNode; retain this view's legacy member types.
-    /* 0x00 */ u8 type;
-    /* 0x01 */ u8 flags;
-    /* 0x02 */ u8 renderFlags;
-    /* 0x03 */ u8 renderLayer;
-    /* 0x04 */ struct DisplayNodeHeader* prevSibling;
-    /* 0x08 */ struct DisplayNodeHeader* nextSibling;
-    /* 0x0C */ ModelAssetNode* children;
-    /* 0x10 */ ModelLoadContext* callback;
-    /* 0x14 */ intptr_t callbackArg; // Callback data/display-list address, or an integer selector.
-} DisplayNodeHeader;                 // size = 0x18
+typedef struct GraphNode {
+    /* 0x00 */ u8 type;        // Index into the geometry-node renderer dispatch table.
+    /* 0x01 */ u8 flags;       // Bit 0 enables rendering; initialized to 0x11.
+    /* 0x02 */ u8 renderFlags; // Type-dependent rendering options, not universal flags.
+    /* 0x03 */ u8 renderLayer; // Material/render-slot selector; may be remapped by material state.
+    /* 0x04 */ struct GraphNode* prevSibling;
+    /* 0x08 */ struct GraphNode* nextSibling;
+    /* 0x0C */ struct GraphNode* children; // First node of the circular child list (nextSibling/prevSibling).
+    /* 0x10 */ GraphNodeCallback callback;  // Events: 0 on installation, 2 on traversal, 5 on DL submission.
+    /* 0x14 */ intptr_t callbackArg;        // Callback data/display-list address, or an integer selector.
+} GraphNode;                                // size = 0x18
 
 typedef struct TransformAnimData {
     /* 0x00 */ s16 flags; // bit 0x2 clamps at the boundary; otherwise playback wraps
@@ -139,7 +126,7 @@ typedef struct ModelAnchor {
 
 // Animated model instance processed by Geo_NodeModelPart (node type 0x16).
 typedef struct DisplayObject {
-    /* 0x000 */ DisplayNodeHeader node;
+    /* 0x000 */ GraphNode node;
     /* 0x018 */ s16 rootId;
     /* 0x01A */ s16 objectType;
     /* 0x01C */ u8 textureMode;
@@ -171,20 +158,6 @@ typedef struct unk_D_86002F34_000_014 {
     /* 0x04 */ u8* unk_04;
 } unk_D_86002F34_000_014; // size >= 0x8
 
-struct GraphNode;
-typedef s32 (*GraphNodeCallback)(s32 event, struct GraphNode* node);
-
-typedef struct GraphNode {
-    /* 0x00 */ u8 type;        // Index into the geometry-node renderer dispatch table.
-    /* 0x01 */ u8 flags;       // Bit 0 enables rendering; initialized to 0x11.
-    /* 0x02 */ u8 renderFlags; // Type-dependent rendering options, not universal flags.
-    /* 0x03 */ u8 renderLayer; // Material/render-slot selector; may be remapped by material state.
-    /* 0x04 */ struct GraphNode* prevSibling;
-    /* 0x08 */ struct GraphNode* nextSibling;
-    /* 0x0C */ struct CameraNode* children; // Circular list of graph nodes through a legacy camera view.
-    /* 0x10 */ GraphNodeCallback callback;  // Events: 0 on installation, 2 on traversal, 5 on DL submission.
-    /* 0x14 */ void* callbackArg;           // Callback-owned data or selector, accessed through the node.
-} GraphNode;                                // size = 0x18
 
 // Geo_NodeCamera converts this pixel rectangle into an RSP viewport and RDP scissor.
 //@src/geo_render.c
@@ -222,11 +195,10 @@ typedef struct CameraOrthographic {
 } CameraOrthographic; // size = 0x20
 
 // guLookAtReflectF builds floatMatrix from these eye, target and up vectors.
-// MtxF_ToFixed writes packed 16.16 words through fixedMatrix's legacy MtxF* type.
 //@src/geo_render.c
 //@src/matrix.c
 typedef struct CameraView {
-    /* 0x00 */ MtxF* fixedMatrix;
+    /* 0x00 */ Mtx* fixedMatrix; // floatMatrix converted by MtxF_ToFixed
     /* 0x04 */ MtxF floatMatrix;
     /* 0x44 */ LookAt* unk_44;
     /* 0x48 */ Vec3f eyePosition;
@@ -283,19 +255,23 @@ typedef struct unk_D_86002F34_alt2 {
     /* 0x18 */ GraphNode* unk_18;
 } unk_D_86002F34_alt2; // size >= 0x1C
 
-typedef struct unk_D_86002F34_alt3 {
-    /* 0x00 */ GraphNode node;
-    /* 0x18 */ s16 unk_18;
-    /* 0x1A */ s16 unk_1A;
-    /* 0x1C */ s32 unk_1C;
-} unk_D_86002F34_alt3; // size >= 0x20
+typedef struct unk_D_8690A610_018 {
+    /* 0x00 */ s16 unk_00;
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ Color_RGBA8_u32 unk_04;
+} unk_D_8690A610_018; // size = 0x8
 
-typedef struct unk_D_86002F34_alt4 {
+// Display-list node (type 0x19), built by GeoNode_CreateDisplayList and drawn by Geo_NodeDisplayList.
+typedef struct unk_func_80011B94 {
     /* 0x00 */ GraphNode node;
-    /* 0x18 */ Color_RGBA8_u32 unk_18;
-    /* 0x1C */ u16 unk_1C;
-    /* 0x1E */ u16 unk_1E;
-} unk_D_86002F34_alt4; // size >= 0x20
+    /* 0x18 */ Gfx* gfx;
+} unk_func_80011B94; // size = 0x1C
+
+// Fog node (type 0xA), built by GeoNode_CreateFog and drawn by Geo_NodeFog.
+typedef struct unk_D_8690A610 {
+    /* 0x00 */ GraphNode node;
+    /* 0x18 */ unk_D_8690A610_018 unk_18;
+} unk_D_8690A610; // size = 0x20
 
 typedef struct unk_D_86002F34_alt5 {
     /* 0x00 */ GraphNode node;
@@ -342,20 +318,6 @@ typedef struct unk_D_86002F34_alt10 {
     /* 0x24 */ Color_RGBA8_u32 unk_24;
 } unk_D_86002F34_alt10; // size >= 0x28
 
-typedef struct unk_D_86002F34_alt11_018 {
-    /* 0x00 */ u8 fmt;
-    /* 0x01 */ u8 unk_01;
-    /* 0x02 */ s16 unk_02;
-    /* 0x04 */ char unk04[0x4];
-    /* 0x08 */ u8* texture;
-} unk_D_86002F34_alt11_018; // size >= 0xC
-
-typedef struct unk_D_86002F34_alt11 {
-    /* 0x00 */ GraphNode node;
-    /* 0x18 */ unk_D_86002F34_alt11_018* unk_18;
-    /* 0x1C */ unk_D_86002F34_alt11_018* unk_1C;
-} unk_D_86002F34_alt11; // size >= 0x20
-
 typedef struct unk_D_86002F34_alt12 {
     /* 0x00 */ GraphNode node;
     /* 0x18 */ s16 unk_18;
@@ -386,21 +348,18 @@ typedef struct unk_D_86002F34_alt17 {
     /* 0x00 */ GraphNode node;
 } unk_D_86002F34_alt17; // size = 0x18
 
+// Light node (type 0xB), built by GeoNode_CreateLight and drawn by func_80013D34.
 typedef struct unk_D_86002F34_alt18 {
     /* 0x00 */ GraphNode node;
-    /* 0x18 */ u8 r;
-    /* 0x19 */ u8 g;
-    /* 0x1A */ u8 b;
-    /* 0x1B */ u8 a;
+    /* 0x18 */ Color_RGBA8_u32 unk_18;
     /* 0x1C */ s16 unk_1C;
     /* 0x1E */ s16 unk_1E;
 } unk_D_86002F34_alt18; // size = 0x20
 
+// Ambient light node (type 0xD), built by GeoNode_CreateAmbientLight and drawn by Geo_NodeAmbientLight.
 typedef struct unk_D_86002F34_alt19 {
     /* 0x00 */ GraphNode node;
-    /* 0x18 */ u8 r;
-    /* 0x19 */ u8 g;
-    /* 0x1A */ u8 b;
+    /* 0x18 */ Color_RGBA8_u32 unk_18; // alpha byte unused
 } unk_D_86002F34_alt19; // size = 0x1C
 
 typedef struct unk_D_86002F34_alt20 {
@@ -437,14 +396,14 @@ typedef struct unk_D_86002F34_alt24 {
     /* 0x28 */ Color_RGBA8_u32 unk_28;
 } unk_D_86002F34_alt24; // size = 0x2C
 
-typedef void* (*func_unk_D_800ABE10)(s32, s32);
-
 #define unk_D_86002F34_018_GFX_TYPE_1 1 // 8-bit per texel
 #define unk_D_86002F34_018_GFX_TYPE_2 2 // 16-bit per texel
 #define unk_D_86002F34_018_GFX_TYPE_3 3 // 32-bit per texel
 
+// Texture record of a shadow-context node; GeoRender_BindTexture passes fmt, type and width to
+// gDPSetTextureImage as the image format, pixel size and width.
 typedef struct unk_D_86002F34_018 {
-    /* 0x00 */ u8 unk_00;
+    /* 0x00 */ u8 fmt;
     /* 0x01 */ u8 type;
     /* 0x02 */ s16 width;
     /* 0x04 */ s16 height;
@@ -452,10 +411,12 @@ typedef struct unk_D_86002F34_018 {
     /* 0x08 */ u32* texture;
 } unk_D_86002F34_018; // size = 0xC
 
+// Palette record of a shadow-context node: func_80018C40 recolors unk_00 RGBA5551 entries at
+// unk_04, and GeoRender_BindTexture runs unk_08 before loading the texture.
 typedef struct unk_D_86002F34_01C {
     /* 0x00 */ s32 unk_00;
-    /* 0x04 */ s16* unk_04;
-    /* 0x08 */ char unk08[0x4];
+    /* 0x04 */ u16* unk_04;
+    /* 0x08 */ Gfx* unk_08;
 } unk_D_86002F34_01C; // size = 0xC
 
 typedef struct unk_D_86002F34 {
@@ -466,7 +427,7 @@ typedef struct unk_D_86002F34 {
     /* 0x24 */ u8 unk_24;
     /* 0x25 */ u8 unk_25;
     /* 0x26 */ s16 unk_26;
-    /* 0x28 */ func_unk_D_800ABE10 unk_28;
+    /* 0x28 */ ModelBankCallback unk_28; // Set by Fragment_ProcessGeoLayout on a model's root node.
 } unk_D_86002F34; // size = 0x2C
 
 typedef ModelAnimationBank unk_D_86002F30;

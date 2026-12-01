@@ -1424,7 +1424,7 @@ void WidgetTree_InitPagedGrid(unk_func_88200FA0_030_030* arg0, s32 arg1, s32 arg
     arg0->unk_48 = arg7;
     arg0->unk_4A = arg6;
 
-    arg0->unk_2C = NULL;
+    arg0->unk_2C.byteMatrix = NULL;
     arg0->unk_30 = 0;
     arg0->unk_34 = NULL;
 
@@ -1463,7 +1463,7 @@ void WidgetTree_AllocateEntryFlags(unk_func_88200FA0_030_030* arg0, s32 arg1, Me
 void WidgetTree_ClearEntryFlags(unk_func_88200FA0_030_030* arg0) {
     s32 i;
 
-    for (i = 0; i < arg0->unk_2C->unk_04; i++) {
+    for (i = 0; i < arg0->unk_2C.byteMatrix->unk_04; i++) {
         arg0->unk_34[i] = 0;
     }
 }
@@ -1477,8 +1477,8 @@ void WidgetTree_SetPagedGridState(unk_func_88200FA0_030_030* arg0, s32 arg1) {
     }
 }
 
-void WidgetTree_BindPagedGridData(unk_func_88200FA0_030_030_1CEA00* arg0, unk_func_8830867C_02C_0CC* arg1) {
-    arg0->unk_2C = arg1;
+void WidgetTree_BindPagedGridData(unk_func_88200FA0_030_030* arg0, unk_func_8830867C_02C_0CC* arg1) {
+    arg0->unk_2C.list = arg1;
     arg0->unk_30 = 0;
     ((func88506BFC)Memmap_GetFragmentVaddr(WidgetTree_SetPagedGridSelection))(arg0, 0);
     WidgetTree_ClearEntryFlags(arg0);
@@ -1490,7 +1490,7 @@ void WidgetTree_BindPagedGridPage(unk_func_88200FA0_030_030* arg0, unk_func_8820
 }
 
 void WidgetTree_BindPagedGridStridedData(unk_func_88200FA0_030_030* arg0, unk_func_88201DA0_038* arg1) {
-    arg0->unk_2C = arg1;
+    arg0->unk_2C.table = arg1;
     arg0->unk_30 = 1;
     ((func88506BFC)Memmap_GetFragmentVaddr(WidgetTree_SetPagedGridSelection))(arg0, 0);
     WidgetTree_ClearEntryFlags(arg0);
@@ -1516,12 +1516,12 @@ s32 WidgetTree_DrawPagedGrid(unk_func_88200FA0_030_030* arg0, s32 arg1, s32 arg2
     var_s2 = NULL;
     var_s5 = 0;
     var_s3 = 0;
-    if (arg0->unk_2C != NULL) {
-        var_s2 = arg0->unk_2C->unk_00;
+    if (arg0->unk_2C.byteMatrix != NULL) {
+        var_s2 = arg0->unk_2C.byteMatrix->unk_00;
         if (arg0->unk_30 != 0) {
-            var_s5 = arg0->unk_2C->unk_0C;
+            var_s5 = arg0->unk_2C.byteMatrix->unk_0C;
         }
-        var_s3 = arg0->unk_2C->unk_08;
+        var_s3 = arg0->unk_2C.byteMatrix->unk_08;
     }
 
     for (i = 0; i < temp_lo; i++) {
@@ -1563,10 +1563,10 @@ s32 func_885065E0(unk_func_88200FA0_030_030* arg0, Controller* arg1) {
 
     var_t4 = 0;
     sp5C = 0;
-    if ((arg0->unk_2C == NULL) || (arg0->unk_2C->unk_08 == 0)) {
+    if ((arg0->unk_2C.byteMatrix == NULL) || (arg0->unk_2C.byteMatrix->unk_08 == 0)) {
         return 0;
     }
-    sp48 = ((arg0->unk_2C->unk_08 + arg0->unk_48) - 1) / arg0->unk_48;
+    sp48 = ((arg0->unk_2C.byteMatrix->unk_08 + arg0->unk_48) - 1) / arg0->unk_48;
     sp58 = arg0->unk_38 % arg0->unk_48;
     sp54 = arg0->unk_38 / arg0->unk_48;
     sp24 = Input_GetRepeatedDPad() & 0xFFFF;
@@ -1582,7 +1582,7 @@ s32 func_885065E0(unk_func_88200FA0_030_030* arg0, Controller* arg1) {
             var_a3 = arg0->unk_4C;
             while (j < arg0->unk_48) {
                 var_v0 = (arg0->unk_48 * var_t1) + var_a3;
-                if ((var_v0 < arg0->unk_2C->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
+                if ((var_v0 < arg0->unk_2C.byteMatrix->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
                     var_t4 = 1;
                     break;
                 }
@@ -1615,7 +1615,7 @@ s32 func_885065E0(unk_func_88200FA0_030_030* arg0, Controller* arg1) {
             var_a3 = arg0->unk_4C;
             while (j < arg0->unk_48) {
                 var_v0 = (arg0->unk_48 * var_t1) + var_a3;
-                if ((var_v0 < arg0->unk_2C->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
+                if ((var_v0 < arg0->unk_2C.byteMatrix->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
                     var_t4 = 1;
                     break;
                 }
@@ -1647,7 +1647,7 @@ s32 func_885065E0(unk_func_88200FA0_030_030* arg0, Controller* arg1) {
             var_t1 = arg0->unk_4E;
             for (i = 0; i < sp48; i++) {
                 var_v0 = (arg0->unk_48 * var_t1) + var_a3;
-                if ((var_v0 < arg0->unk_2C->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
+                if ((var_v0 < arg0->unk_2C.byteMatrix->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
                     var_t4 = 1;
                     break;
                 }
@@ -1679,7 +1679,7 @@ s32 func_885065E0(unk_func_88200FA0_030_030* arg0, Controller* arg1) {
             var_t1 = arg0->unk_4E;
             for (i = 0; i < sp48; i++) {
                 var_v0 = (arg0->unk_48 * var_t1) + var_a3;
-                if ((var_v0 < arg0->unk_2C->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
+                if ((var_v0 < arg0->unk_2C.byteMatrix->unk_08) && (!(arg0->unk_34[var_v0] & 4))) {
                     var_t4 = 1;
                     break;
                 }
@@ -1726,16 +1726,16 @@ void WidgetTree_SetPagedGridSelection(unk_func_88200FA0_030_030* arg0, s32 arg1)
 s32 WidgetTree_FindSelectableGridEntry(unk_func_88200FA0_030_030* arg0) {
     s32 var_a1 = arg0->unk_38;
 
-    if (arg0->unk_38 < arg0->unk_2C->unk_08) {
+    if (arg0->unk_38 < arg0->unk_2C.byteMatrix->unk_08) {
         while (arg0->unk_34[var_a1] & 4) {
             var_a1++;
-            if (var_a1 >= arg0->unk_2C->unk_08) {
+            if (var_a1 >= arg0->unk_2C.byteMatrix->unk_08) {
                 break;
             }
         }
     }
 
-    if (var_a1 < arg0->unk_2C->unk_08) {
+    if (var_a1 < arg0->unk_2C.byteMatrix->unk_08) {
         WidgetTree_SetPagedGridSelection(arg0, var_a1);
         return var_a1;
     }
@@ -1776,7 +1776,7 @@ void WidgetTree_InitScrollableGrid(unk_func_8821421C_038_034* arg0, s32 arg1, s3
 }
 
 void WidgetTree_BindScrollableGridData(unk_func_8821421C_038_034* arg0, unk_func_88200FA0_030_038* arg1) {
-    arg0->unk_00.unk_2C = arg1;
+    arg0->unk_00.unk_2C.boxes = arg1;
     arg0->unk_00.unk_30 = 0;
     arg0->unk_00.unk_38 = 0;
     arg0->unk_5C = 0;
@@ -1788,12 +1788,12 @@ void WidgetTree_BindScrollableGridData(unk_func_8821421C_038_034* arg0, unk_func
 
 void WidgetTree_BindScrollableGridPage(unk_func_8821421C_038_034* arg0, unk_func_88200FA0_030_038* arg1,
                                        MemoryPool* arg2) {
-    WidgetTree_AllocateEntryFlags(arg0, arg1->unk_04, arg2);
+    WidgetTree_AllocateEntryFlags(&arg0->unk_00, arg1->unk_04, arg2);
     WidgetTree_BindScrollableGridData(arg0, arg1);
 }
 
 void WidgetTree_BindScrollableGridStridedData(unk_func_8821421C_038_034* arg0, unk_func_8821421C_038_050** arg1) {
-    arg0->unk_00.unk_2C = arg1;
+    arg0->unk_00.unk_2C.byteMatrix = arg1;
     arg0->unk_00.unk_30 = 1;
     arg0->unk_00.unk_38 = 0;
     arg0->unk_5C = 0;
@@ -1866,7 +1866,7 @@ s32 WidgetTree_UpdateScrollableGridScroll(unk_func_8821421C_038_034* arg0) {
             }
         }
     } else if ((arg0->unk_56 & 0x100) && !(arg0->unk_54 & 0x100)) {
-        s32 tmp = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C->unk_08;
+        s32 tmp = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C.byteMatrix->unk_08;
         s32 tmp2 = arg0->unk_00.unk_3E * arg0->unk_00.unk_4A;
 
         temp_a2_4 = arg0->unk_60 - arg0->unk_5C;
@@ -1916,12 +1916,12 @@ s32 func_8850734C(unk_func_8821421C_038_034* arg0, s32 arg1, s32 arg2) {
     var_s6 = 0;
     var_s4 = 0;
 
-    if (arg0->unk_00.unk_2C != NULL) {
-        var_s3 = arg0->unk_00.unk_2C->unk_00;
+    if (arg0->unk_00.unk_2C.byteMatrix != NULL) {
+        var_s3 = arg0->unk_00.unk_2C.byteMatrix->unk_00;
         if (arg0->unk_00.unk_30 != 0) {
-            var_s6 = arg0->unk_00.unk_2C->unk_0C;
+            var_s6 = arg0->unk_00.unk_2C.byteMatrix->unk_0C;
         }
-        var_s4 = arg0->unk_00.unk_2C->unk_08;
+        var_s4 = arg0->unk_00.unk_2C.byteMatrix->unk_08;
     }
 
     gDPPipeSync(gDisplayListHead++);
@@ -1946,7 +1946,7 @@ s32 func_8850734C(unk_func_8821421C_038_034* arg0, s32 arg1, s32 arg2) {
                 var_v0 |= 1;
             }
         }
-        arg0->unk_00.unk_40(arg1, var_s2, var_a2, var_s0, var_v0, arg0);
+        arg0->unk_00.unk_40(arg1, var_s2, var_a2, var_s0, var_v0, &arg0->unk_00);
         var_s2 += arg0->unk_00.unk_3E;
         var_s0++;
     }
@@ -1983,7 +1983,7 @@ s32 WidgetTree_HandleScrollableGridInput(unk_func_8821421C_038_034* arg0, Contro
     }
     // clang-format on
 
-    if ((arg0->unk_00.unk_2C == NULL) || !(arg0->unk_00.unk_2C->unk_08)) {
+    if ((arg0->unk_00.unk_2C.byteMatrix == NULL) || !(arg0->unk_00.unk_2C.byteMatrix->unk_08)) {
         return (arg1->buttonPressed & 0xF00) ? 8 : 0;
     }
 
@@ -2000,7 +2000,7 @@ s32 WidgetTree_HandleScrollableGridInput(unk_func_8821421C_038_034* arg0, Contro
         }
     } else if ((arg0->unk_54 & 0x400) && ((arg0->unk_56 & ~0x400) == 0)) {
         s32 temp_a3_2;
-        s32 temp_lo_2 = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C->unk_08;
+        s32 temp_lo_2 = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C.byteMatrix->unk_08;
 
         if (arg0->unk_56 == 0) {
             arg0->unk_5C = (arg0->unk_5C + arg0->unk_00.unk_3E) - 1;
@@ -2037,7 +2037,7 @@ s32 WidgetTree_HandleScrollableGridInput(unk_func_8821421C_038_034* arg0, Contro
         }
     } else if (arg0->unk_54 & 0x100) {
         if (!(arg0->unk_56 & ~0x100)) {
-            s32 temp_lo_5 = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C->unk_08;
+            s32 temp_lo_5 = arg0->unk_00.unk_3E * arg0->unk_00.unk_2C.byteMatrix->unk_08;
             s32 temp_lo_6 = arg0->unk_00.unk_3E * arg0->unk_00.unk_4A;
             s32 temp_a2 = (temp_lo_5 - arg0->unk_5C) - arg0->unk_00.unk_3E;
             s32 var_a2;
@@ -2097,10 +2097,10 @@ void WidgetTree_SetScrollableGridIndex(unk_func_8821421C_038_034* arg0, s32 arg1
         return;
     }
 
-    if (arg0->unk_00.unk_4A >= arg0->unk_00.unk_2C->unk_08) {
+    if (arg0->unk_00.unk_4A >= arg0->unk_00.unk_2C.byteMatrix->unk_08) {
         var_a3 = 0;
     } else {
-        var_a3 = (arg0->unk_00.unk_2C->unk_08 - arg0->unk_00.unk_4A) * arg0->unk_00.unk_3E;
+        var_a3 = (arg0->unk_00.unk_2C.byteMatrix->unk_08 - arg0->unk_00.unk_4A) * arg0->unk_00.unk_3E;
     }
 
     if (var_a3 < arg0->unk_58) {
@@ -2119,7 +2119,7 @@ void WidgetTree_SetScrollableGridIndexPreserveScroll(unk_func_8821421C_038_034* 
     temp_v0 = arg0->unk_5C - arg0->unk_58;
     arg0->unk_5C = arg0->unk_00.unk_3E * arg1;
 
-    temp_a2 = arg0->unk_00.unk_2C->unk_08 - arg0->unk_00.unk_4A;
+    temp_a2 = arg0->unk_00.unk_2C.byteMatrix->unk_08 - arg0->unk_00.unk_4A;
 
     var_a1 = temp_a2 = (temp_a2 > 0) ? temp_a2 : 0;
     temp_a2 *= arg0->unk_00.unk_3E;
@@ -2140,16 +2140,16 @@ void WidgetTree_SetPagedGridSelectionWithOffset(unk_func_8821421C_038_034* arg0,
     s32 temp_v1;
     s32 var_v0_2;
 
-    if (arg0->unk_00.unk_2C->unk_08 != 0) {
+    if (arg0->unk_00.unk_2C.list->unk_08 != 0) {
         arg0->unk_6C = 0;
-        temp_v1 = arg0->unk_00.unk_2C->unk_08 - 1;
+        temp_v1 = arg0->unk_00.unk_2C.list->unk_08 - 1;
         if (arg1 >= temp_v1) {
             arg1 = temp_v1;
         }
         arg0->unk_00.unk_38 = arg1;
         arg0->unk_5C = arg0->unk_00.unk_3E * arg1;
 
-        temp_a2 = arg0->unk_00.unk_2C->unk_08 - arg0->unk_00.unk_4A;
+        temp_a2 = arg0->unk_00.unk_2C.list->unk_08 - arg0->unk_00.unk_4A;
         temp_lo = ((temp_a2 > 0) ? temp_a2 : 0) * arg0->unk_00.unk_3E;
 
         temp_a2_2 = arg0->unk_5C - (arg2 * arg0->unk_00.unk_3E);
@@ -2168,16 +2168,16 @@ void WidgetTree_SetPagedGridSelectionWithOffset(unk_func_8821421C_038_034* arg0,
 }
 
 void WidgetTree_SetScrollableGridEntryText(unk_func_8821421C_038_034* arg0, unk_func_88205880_00D0* arg1) {
-    PointerList_Insert(arg0->unk_00.unk_2C, arg1, arg0->unk_00.unk_38);
+    PointerList_Insert(arg0->unk_00.unk_2C.list, arg1, arg0->unk_00.unk_38);
 }
 
 void WidgetTree_RemoveScrollableGridEntry(unk_func_8821421C_038_034* arg0) {
     s32 var_a1;
 
-    PointerList_Remove(arg0->unk_00.unk_2C, arg0->unk_00.unk_38);
+    PointerList_Remove(arg0->unk_00.unk_2C.list, arg0->unk_00.unk_38);
     var_a1 = arg0->unk_00.unk_38;
-    if ((var_a1 >= arg0->unk_00.unk_2C->unk_08) && (var_a1 > 0)) {
-        var_a1 = arg0->unk_00.unk_2C->unk_08 - 1;
+    if ((var_a1 >= arg0->unk_00.unk_2C.list->unk_08) && (var_a1 > 0)) {
+        var_a1 = arg0->unk_00.unk_2C.list->unk_08 - 1;
         arg0->unk_00.unk_38 = var_a1;
     }
     WidgetTree_SetScrollableGridIndexPreserveScroll(arg0, var_a1);
@@ -2237,8 +2237,8 @@ s32 WidgetTree_DrawScrollableGridScrollbar(unk_func_88507D4C* arg0, s32 arg1, s3
     } else {
         s32 var_t5 = 0;
 
-        if ((arg0->unk_2C->unk_00.unk_2C != NULL) &&
-            ((arg0->unk_2C->unk_58 + sp12C) < (arg0->unk_2C->unk_00.unk_3E * arg0->unk_2C->unk_00.unk_2C->unk_08))) {
+        if ((arg0->unk_2C->unk_00.unk_2C.byteMatrix != NULL) &&
+            ((arg0->unk_2C->unk_58 + sp12C) < (arg0->unk_2C->unk_00.unk_3E * arg0->unk_2C->unk_00.unk_2C.byteMatrix->unk_08))) {
             var_t5 = 1;
         }
 
@@ -2263,7 +2263,7 @@ s32 WidgetTree_DrawScrollableGridScrollbar(unk_func_88507D4C* arg0, s32 arg1, s3
 void WidgetTree_InitTextLabel(unk_func_8850878C* arg0, s32 arg1, s32 arg2, char* arg3, s32 arg4) {
     Color_RGBA8 D_8850CF88 = { 240, 240, 240, 255 };
 
-    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(arg0, sizeof(unk_func_8850878C));
+    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(&arg0->unk_00, sizeof(unk_func_8850878C));
     arg0->unk_00.unk_18 = WidgetTree_DrawTextLabel;
     arg0->unk_00.unk_10.unk_00 = arg1;
     arg0->unk_00.unk_10.unk_02 = arg2;
@@ -2503,7 +2503,7 @@ s32 WidgetTree_DrawSaveSlotLabel(unk_func_88509A2C* arg0, s32 arg1, s32 arg2) {
 }
 
 void WidgetTree_InitTextMessage(unk_func_88509E34* arg0, s32 arg1, s32 arg2, char* arg3) {
-    WidgetTree_InitWidget(&arg0->unk_00, sizeof(unk_func_88509E34));
+    WidgetTree_InitWidget(&(&arg0->unk_00)->unk_00, sizeof(unk_func_88509E34));
     arg0->unk_00.unk_00.unk_18 = WidgetTree_DrawTextMessage;
     arg0->unk_00.unk_00.unk_10.unk_00 = arg1;
     arg0->unk_00.unk_00.unk_10.unk_02 = arg2;
@@ -2526,7 +2526,7 @@ s32 WidgetTree_DrawTextMessage(unk_func_88509F0C* arg0, s32 arg1, s32 arg2) {
 }
 
 void WidgetTree_InitTextMessageBuffer(unk_func_88509F0C* arg0) {
-    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(arg0, sizeof(unk_func_88509F0C));
+    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(&arg0->unk_00, sizeof(unk_func_88509F0C));
     arg0->unk_2C = 0;
 }
 
@@ -2534,7 +2534,7 @@ void WidgetTree_InitMessagePanel(unk_func_88509F48* arg0, s32 arg1, s32 arg2, s3
                                  FontContext* arg6) {
     static Color_RGBA8 D_8850CFA8 = { 0x64, 0x1E, 0x1E, 0xFF };
 
-    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(arg0, sizeof(unk_func_88509F48));
+    ((func885007CC)Memmap_GetFragmentVaddr(WidgetTree_InitWidget))(&arg0->unk_00, sizeof(unk_func_88509F48));
     arg0->unk_00.unk_20 = WidgetTree_HandleMessagePanelInput;
     arg0->unk_00.unk_10.unk_00 = arg1;
     arg0->unk_00.unk_10.unk_02 = arg2;
@@ -2546,11 +2546,11 @@ void WidgetTree_InitMessagePanel(unk_func_88509F48* arg0, s32 arg1, s32 arg2, s3
     arg0->unk_2C->unk_00.unk_28 |= 0x200;
     arg0->unk_2C->unk_00.unk_28 |= 0x400;
     arg0->unk_2C->unk_00.unk_28 &= ~1;
-    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(arg0, arg0->unk_2C);
+    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&arg0->unk_00.unk_00, &arg0->unk_2C->unk_00.unk_00);
 
     arg0->unk_30 = mem_pool_alloc(arg5, sizeof(unk_func_885012A4));
     ((func885012A4)Memmap_GetFragmentVaddr(WidgetTree_InitSolidColor))(arg0->unk_30, 0, 0, 0x10, 0x10, D_8850CFA8);
-    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(arg0->unk_2C, arg0->unk_30);
+    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&arg0->unk_2C->unk_00.unk_00, &arg0->unk_30->unk_00.unk_00);
     arg0->unk_34 = mem_pool_alloc(arg5, sizeof(unk_func_8850878C));
 #if defined(VERSION_JP)
     // Placeholder text, replaced before the panel is shown.
@@ -2558,7 +2558,7 @@ void WidgetTree_InitMessagePanel(unk_func_88509F48* arg0, s32 arg1, s32 arg2, s3
 #else
     ((func8850878C)Memmap_GetFragmentVaddr(WidgetTree_InitTextLabel))(arg0->unk_34, 0, 0, "-----", 0x10);
 #endif
-    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(arg0->unk_30, arg0->unk_34);
+    ((func8850068C)Memmap_GetFragmentVaddr(WidgetTree_AppendChild))(&arg0->unk_30->unk_00.unk_00, &arg0->unk_34->unk_00.unk_00);
     arg0->unk_34->unk_00.unk_28 &= ~1;
     arg0->unk_38 = arg6;
 }
@@ -2661,7 +2661,7 @@ void WidgetTree_RunMessagePanel(unk_func_88509F48* arg0, Controller* arg1, s32 a
     while (var_s0 == 0) {
         Ui_SendMessageAndPollInput(var_s0);
 
-        temp_v0 = arg0->unk_00.unk_20(arg0, arg1);
+        temp_v0 = arg0->unk_00.unk_20(&arg0->unk_00, arg1);
         if (!(temp_v0 & 1) && (temp_v0 & 2)) {
             var_s0 = 1;
         }

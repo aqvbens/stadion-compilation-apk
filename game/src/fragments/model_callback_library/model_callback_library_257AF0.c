@@ -131,7 +131,8 @@ Gfx* DisplayList_BuildSelectedTextureSegment(Gfx* gfx, uintptr_t* textures, s32 
  * of animations 0 and 1 map to textures 0-7, everything else to texture 0. Other models cycle with
  * D_8006F084 & 7. The debugger hit it for Grimer in battle.
  */
-void DisplayList_InitSelectedTextureSegment(s32 arg0, TextureState* state) {
+void DisplayList_InitSelectedTextureSegment(s32 arg0, unk_func_80011B94* display_node) {
+    TextureState* state = (TextureState*)display_node;
     s32 index;
     uintptr_t* textures;
 
@@ -155,6 +156,6 @@ void DisplayList_InitSelectedTextureSegment(s32 arg0, TextureState* state) {
             PortEnhCardEffect* cardEffect = PortEnh_ActiveCardEffect();
             index = (cardEffect != NULL) ? (cardEffect->frame & 7) : (D_8006F084 & 7);
         }
-        DisplayList_BuildSelectedTextureSegment(state->gfx, textures, index);
+        DisplayList_BuildSelectedTextureSegment(display_node->gfx, textures, index);
     }
 }

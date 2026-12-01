@@ -6,7 +6,8 @@
  * Geo callback (jump-table slot 0x1D8). Writes one of two raw G_SETCOMBINE commands, chosen by
  * drowzee_game's D_86402848 flag.
  */
-void DisplayList_InitToggledBlendModeSegment(s32 arg0, DisplayListState* state) {
+void DisplayList_InitToggledBlendModeSegment(s32 arg0, unk_func_80011B94* display_node) {
+    DisplayListState* state = (DisplayListState*)display_node;
     Gfx* gfx;
 
     if (arg0 == 2) {

@@ -1094,7 +1094,7 @@ void Completion_InitPresentBanner(void) {
  * Sets up the scene camera.
  */
 void Completion_InitCamera(void) {
-    sCompletionCamera = sCompletionRootNode->children;
+    sCompletionCamera = (CameraNode*)sCompletionRootNode->children;
     sCompletionCameraRotationX = 0;
     sCompletionCameraRotationY = 0;
     sCompletionCameraDistance = 120.0f;

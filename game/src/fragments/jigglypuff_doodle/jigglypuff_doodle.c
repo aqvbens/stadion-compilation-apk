@@ -108,7 +108,7 @@ void JigglypuffGame_ReadInputs(void) {
 }
 
 void JigglypuffGame_InitCamera(void) {
-    D_86301718 = D_86301714->node.children;
+    D_86301718 = (CameraNode*)D_86301714->node.children;
 
     D_8630171C = 0x600;
     D_8630171E = 0;
@@ -209,7 +209,7 @@ void JigglypuffGame_DrawFrame(s32 arg0) {
     GfxImage_FillCurrent(&gDisplayListHead, 0x53D);
     GfxImage_ClearDepthRectangle(&gDisplayListHead, 0, 0, 0x140, 0xF0);
     GeoRender_AdvanceFrameCounter();
-    Geo_RenderRootNode(D_86301714);
+    Geo_RenderRootNode(&D_86301714->node);
     JigglypuffGame_DrawHud(arg0);
     Widget_PauseMenuUpdate();
     BgStage_AdvanceFrame();

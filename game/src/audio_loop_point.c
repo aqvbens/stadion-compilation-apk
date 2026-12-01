@@ -7,7 +7,7 @@
 #include "src/audio_cache.h"
 #include "src/3D140.h"
 #include "src/audio_commands.h"
-#include "StadionPort.h"
+#include "src/gb_audio_render.h"
 #include "StadionPort.h"
 
 // The translated releases play these music tracks 8 steps quieter, and the European releases mix the voices of a few
@@ -52,7 +52,6 @@ s32 D_80078ED4 = 0;
 s32 D_80078ED8 = 0;
 s32 D_80078EDC = 0;
 #else
-extern u8 D_80078EBC[0xC];
 #endif
 
 void Audio_SetMusicLoopPoint(s32 arg0) {

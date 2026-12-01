@@ -19,7 +19,7 @@ typedef void (*func_D_8006F0A4)(GraphNode* arg0);
 
 typedef struct unk_D_800AA8C8 {
     /* 0x0000 */ MtxF unk_0000[64];
-    /* 0x1000 */ MtxF* unk_1000[32];
+    /* 0x1000 */ Mtx* unk_1000[32]; // unk_0000 entries converted by MtxF_ToFixed
     /* 0x1080 */ s8 unk_1080[32];
     /* 0x10A0 */ s32 unk_10A0;
 } unk_D_800AA8C8; // size >= 0x10A4
@@ -32,7 +32,7 @@ unk_D_86002F34_alt1* D_8006F090 = NULL;
 CameraNode* D_8006F094 = NULL;
 unk_D_86002F34_alt1* D_8006F098 = NULL;
 DisplayObject* D_8006F09C = NULL;
-unk_D_86002F34_alt11* D_8006F0A0 = NULL;
+unk_D_86002F34* D_8006F0A0 = NULL;
 static func_D_8006F0A4 D_8006F0A4[] = {
     Geo_ProcessNodeChildren,
     Geo_NodeReference,
@@ -137,8 +137,8 @@ static ParticleCombineMux D_8006F1B4[15] = {
 static s16 D_8006F2A4[] = { 16, 8, 4, 2, 0, 0 };
 
 static s32 D_800AA6C0;
-// PORT: the original declared 8 entries followed by 0x1E0 bytes of padding: 128 four-byte pointers in total
-static MtxF* D_800AA6C8[128];
+// Fixed-point matrix per animated-part index (unk_D_86002F34_alt6.unk_30, a u8).
+static Mtx* D_800AA6C8[128];
 static unk_D_800AA8C8 D_800AA8C8;
 static unk_D_800AB970 D_800AB970;
 static s32 D_800ABB00;
@@ -438,7 +438,7 @@ void Geo_ProcessNodeChildren(GraphNode* arg0) {
 
 void Geo_NodeReference(GraphNode* arg0) {
     UNUSED s32 pad;
-    GraphNode* temp_a1 = ((unk_D_86002F34_alt2*)arg0)->unk_18; // GeoNode_CreateWithReference
+    GraphNode* temp_a1 = ((unk_D_86002F34_alt2*)arg0)->unk_18;
 
     if ((temp_a1 != NULL) && (temp_a1->flags & 1)) {
         D_800AA6C0 = 0;
@@ -463,7 +463,7 @@ void Geo_NodeCamera(GraphNode* arg0) {
     temp_s0->rspViewport = Gfx_AllocDisplayList(sizeof(Vp) * 1);
     temp_s2->unk_00 = Gfx_AllocDisplayList(sizeof(Mtx) * 1);
     sp48->projectionMatrix = Gfx_AllocDisplayList(sizeof(MtxF) * 1);
-    temp_s1->fixedMatrix = Gfx_AllocDisplayList(sizeof(MtxF) * 1);
+    temp_s1->fixedMatrix = Gfx_AllocDisplayList(sizeof(Mtx) * 1);
     temp_s1->unk_44 = Gfx_AllocDisplayList(sizeof(LookAt) * 1);
 
     temp_s0->rspViewport->vp.vtrans[0] = (temp_s0->x * 4) + (temp_s0->width * 2);
@@ -619,20 +619,20 @@ void Geo_NodeType9Empty(UNUSED GraphNode* arg0) {
 }
 
 void Geo_NodeFog(GraphNode* arg0) {
-    unk_D_86002F34_alt3* arg = (unk_D_86002F34_alt3*)arg0;
+    unk_D_8690A610* arg = (unk_D_8690A610*)arg0;
 
     D_8006F090->unk_1D = 1;
-    D_8006F090->unk_20 = arg->unk_1C;
+    D_8006F090->unk_20 = arg->unk_18.unk_04.rgba;
 
-    gSPFogPosition(gDisplayListHead++, arg->unk_18, arg->unk_1A);
+    gSPFogPosition(gDisplayListHead++, arg->unk_18.unk_00, arg->unk_18.unk_02);
     gSPSetGeometryMode(gDisplayListHead++, G_FOG);
     gDPSetColor(gDisplayListHead++, G_SETFOGCOLOR,
-                PORT_BE32(arg->unk_1C)); /* PORT: unk_1C holds the bytes r,g,b,a in memory order (GeoNode_CreateFog);
-                                            the command takes 0xRRGGBBAA */
+                PORT_BE32(arg->unk_18.unk_04.rgba)); /* PORT: the colour holds the bytes r,g,b,a in memory order
+                                                        (GeoNode_CreateFog); the command takes 0xRRGGBBAA */
 }
 
 void func_80013D34(GraphNode* arg0) {
-    unk_D_86002F34_alt4* arg = (unk_D_86002F34_alt4*)arg0;
+    unk_D_86002F34_alt18* arg = (unk_D_86002F34_alt18*)arg0;
     Light* light;
     Ambient* ambient;
 
@@ -672,7 +672,7 @@ void Geo_NodeType12Empty(UNUSED GraphNode* arg0) {
 }
 
 void Geo_NodeAmbientLight(GraphNode* arg0) {
-    unk_D_86002F34_alt4* arg = (unk_D_86002F34_alt4*)arg0;
+    unk_D_86002F34_alt19* arg = (unk_D_86002F34_alt19*)arg0;
     s32 i;
     Lights7* lights;
 
@@ -698,7 +698,7 @@ void Geo_NodeAmbientLight(GraphNode* arg0) {
 }
 
 void Geo_NodeShadowContext(GraphNode* arg0) {
-    unk_D_86002F34_alt11* arg = (unk_D_86002F34_alt11*)arg0;
+    unk_D_86002F34* arg = (unk_D_86002F34*)arg0;
     MtxF* temp_v0 = &D_800AA8C8.unk_0000[D_800AA8C8.unk_10A0];
     Vec3f sp2C;
     Vec3s sp24;
@@ -723,7 +723,7 @@ void Geo_NodeShadowContext(GraphNode* arg0) {
 }
 
 void Geo_NodeCullDistance(GraphNode* arg0) {
-    unk_D_86002F34_alt3* arg = (unk_D_86002F34_alt3*)arg0;
+    unk_D_86002F34_alt20* arg = (unk_D_86002F34_alt20*)arg0;
     MtxF* mtx2 = &D_8006F088->view.floatMatrix;
     f32 a = D_800AA8C8.unk_0000[D_800AA8C8.unk_10A0].mf[3][0];
     f32 b = D_800AA8C8.unk_0000[D_800AA8C8.unk_10A0].mf[3][1];
@@ -736,7 +736,7 @@ void Geo_NodeCullDistance(GraphNode* arg0) {
 }
 
 void Geo_NodeSwitchCase(GraphNode* arg0) {
-    unk_D_86002F34_alt3* arg = (unk_D_86002F34_alt3*)arg0;
+    unk_D_86002F34_alt21* arg = (unk_D_86002F34_alt21*)arg0;
     s32 i;
     GraphNode* var_a1 = (GraphNode*)arg->node.children;
 
@@ -930,14 +930,14 @@ void Geo_NodeScale(GraphNode* arg0) {
 }
 
 void Geo_NodeDisplayList(GraphNode* arg0) {
-    unk_D_86002F34_alt9* arg = (unk_D_86002F34_alt9*)arg0;
+    unk_func_80011B94* arg = (unk_func_80011B94*)arg0;
 
-    if ((arg->unk_18 != NULL) || (arg->node.callback != NULL)) {
+    if ((arg->gfx != NULL) || (arg->node.callback != NULL)) {
         GeoRender_SubmitMaterial(arg->node.renderLayer, D_800AA8C8.unk_1000[D_800AA8C8.unk_10A0]);
         if (arg->node.callback != NULL) {
             arg->node.callback(5, arg0);
         }
-        GeoRender_SubmitDisplayList(arg->unk_18, (arg->node.renderFlags & 4) != 0);
+        GeoRender_SubmitDisplayList(arg->gfx, (arg->node.renderFlags & 4) != 0);
     }
     Geo_ProcessNodeChildren(arg0);
 }
@@ -945,9 +945,9 @@ void Geo_NodeDisplayList(GraphNode* arg0) {
 void Geo_NodeShadowTexture(GraphNode* arg0) {
     Color_RGBA8_u32 sp44;
     unk_D_86002F34_alt10* arg = (unk_D_86002F34_alt10*)arg0;
-    unk_D_86002F34_alt11_018* sp3C;
-    unk_D_86002F34_alt11_018* sp38;
-    void* sp34; // PORT64: pointer (was s32)
+    unk_D_86002F34_018* sp3C;
+    unk_D_86002F34_01C* sp38;
+    Gfx* sp34;
 
     sp3C = NULL;
     sp38 = NULL;
@@ -960,11 +960,11 @@ void Geo_NodeShadowTexture(GraphNode* arg0) {
     }
 
     if (arg->unk_1C >= 0 && D_8006F0A0 != NULL) {
-        sp3C = Port_DescAt(D_8006F0A0->unk_18, arg->unk_1C, sizeof(unk_D_86002F34_alt11_018));
+        sp3C = Port_DescAt(D_8006F0A0->unk_18, arg->unk_1C, sizeof(unk_D_86002F34_018));
     }
 
     if (arg->unk_1E >= 0 && D_8006F0A0 != NULL) {
-        sp38 = Port_DescAt(D_8006F0A0->unk_1C, arg->unk_1E, sizeof(unk_D_86002F34_alt11_018));
+        sp38 = Port_DescAt(D_8006F0A0->unk_1C, arg->unk_1E, sizeof(unk_D_86002F34_018));
     }
 
     if (D_8006F09C != NULL) {
@@ -996,7 +996,7 @@ void GeoRender_RecordAnchorPosition(s32 arg0) {
 }
 
 void Geo_NodeAnchor(GraphNode* arg0) {
-    unk_D_86002F34_alt3* arg = (unk_D_86002F34_alt3*)arg0;
+    unk_D_86002F34_alt23* arg = (unk_D_86002F34_alt23*)arg0;
 
     GeoRender_RecordAnchorPosition(arg->unk_18);
     Geo_ProcessNodeChildren(arg0);
@@ -1297,7 +1297,7 @@ void GeoRender_DisableTexture(UNUSED unk_D_800ABB10* arg0) {
 }
 
 void GeoRender_BindTexture(unk_D_800ABB10* arg0) {
-    unk_D_86002F34_alt11_018* temp_t0;
+    unk_D_86002F34_018* temp_t0;
     s32 var_a3;
 
     if (D_800ABCB8->unk_18 == NULL) {
@@ -1310,22 +1310,22 @@ void GeoRender_BindTexture(unk_D_800ABB10* arg0) {
         if (arg0->unk_10 != NULL) {
             // PORT: unk_10 is a palette descriptor {u16 count; data; display list} converted by Port_ConvertDesc, whose
             // list address sits in the host descriptor's pointer field at +8 (read through unk_D_800ABB28 it is at +16)
-            gSPDisplayList(gDisplayListHead++, ((unk_D_86002F34_alt11_018*)arg0->unk_10)->texture);
+            gSPDisplayList(gDisplayListHead++, ((unk_D_86002F34_018*)arg0->unk_10)->texture);
         } else {
             gDPSetTextureLUT(gDisplayListHead++, G_TT_NONE);
         }
 
-        if (temp_t0->unk_01 == 0) {
-            if ((temp_t0->unk_02 % D_8006F2A4[0]) == 0) {
+        if (temp_t0->type == 0) {
+            if ((temp_t0->width % D_8006F2A4[0]) == 0) {
                 gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, G_IM_SIZ_16b, 1, temp_t0->texture);
             } else {
-                gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, G_IM_SIZ_8b, temp_t0->unk_02 >> 1,
+                gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, G_IM_SIZ_8b, temp_t0->width >> 1,
                                    temp_t0->texture);
             }
-        } else if ((temp_t0->unk_01 < 4) && ((temp_t0->unk_02 % D_8006F2A4[temp_t0->unk_01]) == 0)) {
+        } else if ((temp_t0->type < 4) && ((temp_t0->width % D_8006F2A4[temp_t0->type]) == 0)) {
             // PORT: some materials (attract intro, a few Pokémon) carry a size byte past this 4-entry table; the N64
             // read whatever followed it. Those take the generic branch below.
-            if (temp_t0->unk_01 == 3) {
+            if (temp_t0->type == 3) {
                 var_a3 = 3;
             } else {
                 var_a3 = 2;
@@ -1333,7 +1333,7 @@ void GeoRender_BindTexture(unk_D_800ABB10* arg0) {
 
             gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, var_a3, 1, temp_t0->texture);
         } else {
-            gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, temp_t0->unk_01, temp_t0->unk_02, temp_t0->texture);
+            gDPSetTextureImage(gDisplayListHead++, temp_t0->fmt, temp_t0->type, temp_t0->width, temp_t0->texture);
         }
 
         gSPDisplayList(gDisplayListHead++, arg0->unk_14);
@@ -1408,7 +1408,7 @@ s16 GeoRender_NormalizeTextureFormat(s16 arg0) {
     return var_v1;
 }
 
-void GeoRender_SubmitMaterial(s16 arg0, MtxF* arg1) {
+void GeoRender_SubmitMaterial(s16 arg0, Mtx* arg1) {
     if ((D_8006F120 != 0) && !(D_800ABB04 & 2) && (D_800ABB10.unk_01 > 0)) {
         GeoRender_SetTextureMode(arg0);
         if (PORT_GETENV_ONCE("PORT_TRACE_GEO") && GeoRender_NormalizeTextureFormat(arg0) > 9)
@@ -1474,8 +1474,8 @@ void GeoRender_SetMaterialParams(Color_RGBA8_u32 arg0, u8 arg1, u32 arg2) {
     D_800ABB10.unk_02 = arg2;
 }
 
-void GeoRender_SetMaterialTexture(s32 arg0, Color_RGBA8_u32 arg1, unk_D_86002F34_alt11_018* arg2,
-                                  unk_D_86002F34_alt11_018* arg3, void* arg4) {
+void GeoRender_SetMaterialTexture(s32 arg0, Color_RGBA8_u32 arg1, unk_D_86002F34_018* arg2, unk_D_86002F34_01C* arg3,
+                                  Gfx* arg4) {
     D_800ABB10.unk_00 = arg0;
     D_800ABB10.unk_04.rgba = arg1.rgba;
     D_800ABB10.unk_0C = Port_ConvertDesc(arg2); // PORT: descriptors in ROM blobs are big-endian with 32-bit pointers

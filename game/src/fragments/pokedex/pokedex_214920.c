@@ -1169,8 +1169,8 @@ s32 func_88803614(void) {
         ((func8850BC94)Memmap_GetFragmentVaddr(Ui_PlayInputActionSound))(var_s0);
         GeoRender_AdvanceFrameCounter();
         BgStage_DrawFrame();
-        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(D_88826940);
-        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(D_88826940, 0, 0);
+        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(&D_88826940->unk_00);
+        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(&D_88826940->unk_00, 0, 0);
         BgStage_AdvanceFrame();
         var_s3 = var_s2;
     };
@@ -1241,8 +1241,8 @@ s32 Pokedex_ShowEntryMenu(void) {
         ((func8850BC94)Memmap_GetFragmentVaddr(Ui_PlayInputActionSound))(var_s0);
         GeoRender_AdvanceFrameCounter();
         BgStage_DrawFrame();
-        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(D_88826940);
-        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(D_88826940, 0, 0);
+        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(&D_88826940->unk_00);
+        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(&D_88826940->unk_00, 0, 0);
         BgStage_AdvanceFrame();
         var_s3 = var_s1;
     };
@@ -6473,8 +6473,8 @@ s32 Pokedex_ShowEntry(void) {
         }
         GeoRender_AdvanceFrameCounter();
         BgStage_DrawFrame();
-        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(D_88826940);
-        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(D_88826940, 0, 0);
+        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(&D_88826940->unk_00);
+        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(&D_88826940->unk_00, 0, 0);
         BgStage_AdvanceFrame();
     } while (var_s1 == 3);
 
@@ -6490,8 +6490,8 @@ s32 Pokedex_PlayCry(void) {
 
     while (Cry_IsPlaying() != 0) {
         BgStage_DrawFrame();
-        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(D_88826940);
-        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(D_88826940, 0, 0);
+        ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(&D_88826940->unk_00);
+        ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(&D_88826940->unk_00, 0, 0);
         BgStage_AdvanceFrame();
     }
     return 2;
@@ -6500,8 +6500,8 @@ s32 Pokedex_PlayCry(void) {
 s32 Pokedex_RedrawAreaMapTransition(u8 arg0) {
     D_88826940->unk_34->unk_2C = -1;
     BgStage_DrawFrame();
-    ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(D_88826940);
-    ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(D_88826940, 0, 0);
+    ((func885008C4)Memmap_GetFragmentVaddr(WidgetTree_Update))(&D_88826940->unk_00);
+    ((func88500828)Memmap_GetFragmentVaddr(WidgetTree_Draw))(&D_88826940->unk_00, 0, 0);
     return 0;
 }
 

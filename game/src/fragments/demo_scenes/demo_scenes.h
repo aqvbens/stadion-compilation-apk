@@ -350,4 +350,12 @@ void FirstClearBonus_RunLoop(void);
 void FirstClearBonus_InitScene(void);
 s32 Stage_ShowFirstClearBonusScene(void);
 
+// Defined in src/fragments/demo_scenes/demo_scenes_161E60.c.
+extern DioramaAnimData sDioramaAnimData[];
+extern uintptr_t sDioramaCloudLayerLayout[];
+extern DioramaObjectDef* sDioramaObjectDefs[];
+extern DioramaPresetData sDioramaPresetData[];
+extern u32 sDioramaSkyGradientTex[];
+extern uintptr_t sDioramaWaterLayerLayout[];
+
 #endif // _FRAGMENT17_H_

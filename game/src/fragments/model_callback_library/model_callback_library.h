@@ -61,6 +61,6 @@ extern const Gfx D_810041D0[];
 void Particle31_ResetAllSlots(DisplayObject*);
 void Particle31_ResetCounters(void);
 void Particle31_PackSlotData(u8*);
-void Particle31_UnpackSlotData(ParticleSnapshotObject*, u8*);
+void Particle31_UnpackSlotData(DisplayObject*, u8*);
 
 #endif // _FRAGMENT31_H_

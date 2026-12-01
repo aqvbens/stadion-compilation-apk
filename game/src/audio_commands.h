@@ -82,7 +82,7 @@ extern SoundBank* D_800FC6AC;
 extern fx_t* D_800FC6B0[3];
 extern MoveSoundTable* D_800FC6C0[3];
 extern unk_D_800FC6CC* D_800FC6CC;
-extern u8* D_800FC6D0;
+extern s16* D_800FC6D0;
 extern unk_D_800FC6D4* D_800FC6D4;
 extern s16* D_800FC6D8;
 extern u8* D_800FC6DC;

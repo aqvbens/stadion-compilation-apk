@@ -29,12 +29,6 @@ typedef struct DioramaLight {
     /* 0x0A */ s16 rotationYStep;
 } DioramaLight; // size = 0xC
 
-extern u32 sDioramaSkyGradientTex[];
-extern DioramaObjectDef* sDioramaObjectDefs[];
-extern DioramaAnimData sDioramaAnimData[];
-extern DioramaPresetData sDioramaPresetData[];
-extern uintptr_t sDioramaCloudLayerLayout[];
-extern uintptr_t sDioramaWaterLayerLayout[];
 
 s32 Diorama_LightCallback(s32, GraphNode*);
 s32 Diorama_CloudLayerCallback(s32, GraphNode*);
@@ -164,10 +158,10 @@ s32 Diorama_LightCallback(s32 arg0, GraphNode* arg1) {
 
         ptr->unk_1C = sDioramaLight->rotationX;
         ptr->unk_1E = sDioramaLight->rotationY;
-        ptr->r = sDioramaLight->r;
-        ptr->g = sDioramaLight->g;
-        ptr->b = sDioramaLight->b;
-        ptr->a = sDioramaLight->a;
+        ptr->unk_18.r = sDioramaLight->r;
+        ptr->unk_18.g = sDioramaLight->g;
+        ptr->unk_18.b = sDioramaLight->b;
+        ptr->unk_18.a = sDioramaLight->a;
     }
 
     return 0;
@@ -512,7 +506,7 @@ void Diorama_InitSceneState(void) {
     sDioramaLight = main_pool_alloc(sizeof(DioramaLight), 0);
     bzero(sDioramaLight, sizeof(DioramaLight));
 
-    sDioramaScene->camera = sDioramaRootNode->children;
+    sDioramaScene->camera = (CameraNode*)sDioramaRootNode->children;
 
     sDioramaScene->camera->perspective.nearPlane = 50.0f;
     sDioramaScene->camera->perspective.farPlane = 8400.0f;
