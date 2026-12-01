@@ -15,7 +15,8 @@ void DisplayList_BuildTwoSegmentChain(Gfx* gfx, DisplayListAddresses* addresses)
  * Geo callback (jump-table slot 0x98). On the build pass allocates a small display list and
  * fills it with DisplayList_BuildTwoSegmentChain.
  */
-void DisplayList_InitTwoSegmentChain(s32 arg0, DisplayListState* state) {
+void DisplayList_InitTwoSegmentChain(s32 arg0, unk_func_80011B94* display_node) {
+    DisplayListState* state = (DisplayListState*)display_node;
     Gfx* gfx;
     DisplayListAddresses* addresses;
 
@@ -44,7 +45,8 @@ void DisplayList_BuildConditionalSegment(Gfx* gfx, DisplayListAddresses* address
  * Geo callback (jump-table slot 0xB8). Builds DisplayList_BuildConditionalSegment on the build
  * pass. Referenced by the Staryu, Starmie and Ditto models; the debugger hit it for Ditto and Staryu.
  */
-void DisplayList_InitConditionalSegment(s32 arg0, DisplayListState* state) {
+void DisplayList_InitConditionalSegment(s32 arg0, unk_func_80011B94* display_node) {
+    DisplayListState* state = (DisplayListState*)display_node;
     Gfx* gfx;
     DisplayListAddresses* addresses;
 

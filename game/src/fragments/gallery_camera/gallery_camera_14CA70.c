@@ -66,9 +66,9 @@ static u8 D_86908A80[] = {
 static s32 gCameraTutorialTextIds[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xB, 0xFF };
 
 static unk_D_8690A610 D_8690A610; // PORT: tentative definitions, referenced by the layout below
-static DisplayNodeHeader D_8690A630;
-static DisplayNodeHeader D_8690A648;
-static DisplayNodeHeader D_8690A660;
+static GraphNode D_8690A630;
+static GraphNode D_8690A648;
+static GraphNode D_8690A660;
 static uintptr_t D_86908ABC[] = {
     // PORT64: holds addresses (the raw 0x869... node/callback addresses are now symbols)
     0x0C00FFFF,  0x05000000,
@@ -1044,7 +1044,7 @@ void Gallery_CameraDraw(void) {
     }
 
     GeoRender_AdvanceFrameCounter();
-    Geo_RenderRootNode(D_87906050);
+    Geo_RenderRootNode(&D_87906050->node);
     Gallery_DrawFrameMarkers();
     Gallery_CameraDrawHelpBalloon();
     { // PORT: in widescreen the film reel runs on to the picture's right edge (not cut at the 4:3 side; the game's own

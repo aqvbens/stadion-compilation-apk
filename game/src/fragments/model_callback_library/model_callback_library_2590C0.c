@@ -32,11 +32,12 @@ static AnimationFrameRange Port_PdlFrameRange(void* arg) {
 }
 
 /**
- * Geo callback (jump-table slot 0x1E8). Sets bit 0x1 of target->flags while the current display
- * object plays range->animationId between range->firstFrame and range->lastFrame, and clears it otherwise.
+ * Geo callback (jump-table slot 0x1E8). Sets bit 0x1 (render enable) of the previous sibling's flags
+ * while the current display object plays the animation and inclusive frame range in callbackArg
+ * (AnimationFrameRange), and clears it otherwise.
  * Referenced by the Sandshrew model.
  */
-void DisplayList_SetFlagInRange(s32 arg0, AnimationRangeFlagState* arg1) {
+void DisplayList_SetFlagInRange(s32 arg0, GraphNode* arg1) {
     s32 temp_a2;
     s32 var_v1;
     AnimationFrameRange range;
@@ -63,7 +64,7 @@ void DisplayList_SetFlagInRange(s32 arg0, AnimationRangeFlagState* arg1) {
  * Geo callback (jump-table slot 0x1F0). The inverse of DisplayList_SetFlagInRange: bit 0x1 is
  * set outside the frame range and cleared inside it. Referenced by the Sandshrew model.
  */
-void DisplayList_SetFlagOutOfRange(s32 arg0, AnimationRangeFlagState* arg1) {
+void DisplayList_SetFlagOutOfRange(s32 arg0, GraphNode* arg1) {
     s32 temp_a2;
     s32 var_v1;
     AnimationFrameRange range;
@@ -90,7 +91,8 @@ void DisplayList_SetFlagOutOfRange(s32 arg0, AnimationRangeFlagState* arg1) {
  * Geo callback (jump-table slot 0x1F8). Enables noise alpha dither and sets a dark primitive
  * color whose alpha is the current display object's effectSlot, plus a fixed environment color.
  */
-void DisplayList_InitDitheredPrimColorSegment(s32 arg0, DisplayListState* state) {
+void DisplayList_InitDitheredPrimColorSegment(s32 arg0, unk_func_80011B94* display_node) {
+    DisplayListState* state = (DisplayListState*)display_node;
     Gfx* gfx;
 
     if (arg0 == 2) {

@@ -1,4 +1,10 @@
 #include "gallery_film_select.h"
+
+#if defined(VERSION_PAL)
+s32 Gallery_FilmSelectMain(s32 arg0, s32 arg1) {
+    return 0;
+}
+#else
 #include "src/display_object_textures.h"
 #include "src/graphics_textures.h"
 #include "src/input.h"
@@ -28,7 +34,7 @@ s32 D_836033C8;
 void Gallery_FilmSelectCommitPhotos(unk_D_83407B38* arg0) {
     s32 i;
     s32 sp40;
-    unk_D_83403C60* temp_s0;
+    unk_D_83402EE0* temp_s0;
     s32 temp_v0;
     s32 idx;
 
@@ -910,3 +916,5 @@ s32 Gallery_FilmSelectMain(s32 arg0, UNUSED s32 arg1) {
 
     return Gallery_FilmSelectFinalize(&D_83603300); // PORT: the caller uses this result (on the N64 it was left in v0)
 }
+
+#endif

@@ -1448,7 +1448,7 @@ static ParticleMaterial* Port_ConvertMaterialList(void* arg) {
     return out;
 }
 
-void ParticleGfx_GraphNodeBuildDescriptorMaterialList(s32 callback_phase, arg1_func_87903D64* node) {
+void ParticleGfx_GraphNodeBuildDescriptorMaterialList(s32 callback_phase, GraphNode* node) {
     if (callback_phase == 5) {
         // PORT: the material list is the node's callback data (GraphNode.callbackArg; the flat view's 0x14 is the N64
         // offset), held as a ROM link address

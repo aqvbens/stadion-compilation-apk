@@ -230,7 +230,7 @@ Gfx* MiniFx_BuildNodeColorRampDisplayList(Gfx* gfx, arg1_func_87903D64_014* arg1
     return gfx;
 }
 
-void MiniFx_GraphNodeBuildColorRampList(s32 arg0, arg1_func_87903D64* arg1) {
+void MiniFx_GraphNodeBuildColorRampList(s32 arg0, GraphNode* arg1) {
     if (arg0 == 5) {
         // PORT: the data is the node's callbackArg (the flat view's 0x14 is the N64 offset)
         arg1_func_87903D64_014* tmp = Port_MiniFxColorRamp(((GraphNode*)arg1)->callbackArg);

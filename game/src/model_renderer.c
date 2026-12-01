@@ -40,9 +40,8 @@ void ModelRenderer_AttachSecondaryDisplayObject(DisplayObject* arg0) {
     arg0->node.flags &= ~1;
 }
 
-void Model_InitDisplayObject(DisplayObject* display_object, s16 root_id, s16 object_type, ModelNodeView* child) {
-    // DisplayNodeHeader and ModelNodeView share GraphNode's layout but are separate decomp types.
-    GraphNode_AppendChild((GraphNode*)&display_object->node, (GraphNode*)child);
+void Model_InitDisplayObject(DisplayObject* display_object, s16 root_id, s16 object_type, GraphNode* child) {
+    GraphNode_AppendChild(&display_object->node, child);
     MtxF_Identity(&display_object->matrix);
     display_object->rootId = root_id;
     display_object->objectType = object_type;

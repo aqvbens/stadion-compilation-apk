@@ -26,9 +26,6 @@
 extern u8 D_0303ED80[];
 extern u8 D_0303F580[];
 extern u8 D_0303F180[];
-extern u8 D_03040580[];
-extern u8 D_03040D80[];
-extern u8 D_03040980[];
 
 typedef struct MiniRockInfo {
     /* 0x00 */ Vec3f unk_00;
@@ -1330,7 +1327,7 @@ void miniUpdateRocksPositions(void) {
 }
 
 void MetapodGame_InitCamera(void) {
-    D_87906054 = D_87906050->node.children;
+    D_87906054 = (CameraNode*)D_87906050->node.children;
 
     miniCameraXRot = -0x200;
     miniCameraYRot = 0;

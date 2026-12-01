@@ -1735,7 +1735,7 @@ s32 GbSave_InvalidateMainDataChecksum(s32 arg0) {
 #if defined(VERSION_JP)
             (GbSave_VerifyWriteback(&temp_s3->unk_1000, sizeof(GbSaveChecksumBlock)) != 0)) {
 #else
-            (GbSave_VerifyWriteback(&temp_s3->unk_FA0, sizeof(GbSaveChecksumBlock)) != 0)) {
+            (GbSave_VerifyWriteback(&(&temp_s3->unk_FA0)->unk_00, sizeof(GbSaveChecksumBlock)) != 0)) {
 #endif
             return 1;
         }
@@ -2896,7 +2896,7 @@ s32 GbSave_CopyPortSnapshot(s32 arg0, GbSavePortSnapshot* arg1) {
         arg1->unk_002 = sGbSavePorts[arg0].unk_40.unk_00;
 
         _bcopy(sGbSavePorts[arg0].unk_40.unk_02, arg1->unk_004, sizeof(arg1->unk_004));
-        _bcopy(&sGbSavePorts[arg0].unk_50->unk_9AC, (u8*)arg1 + 0xF, sizeof(GbSaveParty));
+        _bcopy(&sGbSavePorts[arg0].unk_50->unk_9AC, &arg1->unk_00F, sizeof(GbSaveParty));
     }
     return temp_v1;
 }

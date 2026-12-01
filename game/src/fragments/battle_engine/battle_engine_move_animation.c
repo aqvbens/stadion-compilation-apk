@@ -2486,7 +2486,7 @@ void BattleScene_InitializeParticipantController(ActivePokemon* active_pokemon) 
  */
 void BattleScene_InitializeParticipantModel(ActivePokemon* active_pokemon) {
     UNUSED s32 pad[2];
-    ModelNodeView* model_view;
+    GraphNode* model_view;
     s16 model_id;
 
     BattleScene_GetParticipantSideIndex(active_pokemon);
@@ -2527,7 +2527,7 @@ void BattleScene_InitializeParticipantModel(ActivePokemon* active_pokemon) {
  */
 void BattleScene_InitializeParticipantOwnerModel(ActivePokemon* active_pokemon) {
     ThumbnailState* presentation = &active_pokemon->thumbnail;
-    ModelNodeView* model_view;
+    GraphNode* model_view;
     s16 model_id;
 
     model_view = Battle_GetLoadedModelNode(active_pokemon, 0);
@@ -2553,7 +2553,7 @@ void BattleScene_InitializeParticipantOwnerModel(ActivePokemon* active_pokemon) 
  * ^?????? this annotation seems like a hallucination
  */
 void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* active_pokemon, UNUSED s32* secondary_models) {
-    ModelNodeView* model_view;
+    GraphNode* model_view;
     s16 model_id;
     s32 i;
     PokemonAfterimage* secondary_model;
@@ -2564,7 +2564,7 @@ void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* active_poke
     for (i = 0; i < 2; i++) {
         secondary_model = &active_pokemon->afterimages[i];
 
-        ModelRenderer_AttachDisplayObject(secondary_model);
+        ModelRenderer_AttachDisplayObject(&secondary_model->displayObject);
 
         if (active_pokemon == sActivePokemon[0]) {
             secondary_model->displayObject.effectSlot = 0xFF;
@@ -2572,9 +2572,9 @@ void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* active_poke
             secondary_model->displayObject.effectSlot = 0xFF;
         }
 
-        Model_InitDisplayObject(secondary_model, 0, model_id, model_view);
-        ModelAnim_SetFrame(secondary_model, 0);
-        ModelAnim_SetAnimation(secondary_model, 0);
+        Model_InitDisplayObject(&secondary_model->displayObject, 0, model_id, model_view);
+        ModelAnim_SetFrame(&secondary_model->displayObject, 0);
+        ModelAnim_SetAnimation(&secondary_model->displayObject, 0);
 
         secondary_model->displayObject.node.renderFlags &= ~0x40;
 
@@ -2592,7 +2592,7 @@ void BattleScene_InitializeParticipantSecondaryModels(ActivePokemon* active_poke
  */
 void BattleScene_InitializeParticipantAuxiliaryModel(ActivePokemon* active_pokemon) {
     DisplayObject* auxiliary_model = &active_pokemon->pokeBall;
-    ModelNodeView* model_view = active_pokemon->sessionTeams->unk_18;
+    GraphNode* model_view = active_pokemon->sessionTeams->unk_18;
 
     ModelRenderer_AttachDisplayObject(auxiliary_model);
     auxiliary_model->effectSlot = 0xFF;
@@ -2667,7 +2667,7 @@ void BattleScene_InitializePresentation(UNUSED BattleSessionTeams* session_teams
  */
 void BattleScene_ResetParticipantAuxTransform(UNUSED ActivePokemon* owner, ActivePokemon* active_pokemon,
                                               s32 facing_direction) {
-    Vec3f_SetComponentsDuplicate(&active_pokemon->modelTransform, 0.0f, 0.0f, 0.0f);
+    Vec3f_SetComponentsDuplicate(&(&active_pokemon->modelTransform)->unk_00, 0.0f, 0.0f, 0.0f);
     Vec3f_SetComponentsDuplicate(&active_pokemon->modelTransform.rotation, 0.0f, 0.0f, 0.0f);
     active_pokemon->facingDirection = facing_direction;
 }

@@ -1,4 +1,10 @@
 #include "gallery_album.h"
+
+#if defined(VERSION_PAL)
+s32 Gallery_AlbumMain(s32 arg0, s32 arg1) {
+    return 0;
+}
+#else
 #include "src/display_object_textures.h"
 #include "src/graphics_textures.h"
 #include "src/input.h"
@@ -229,7 +235,7 @@ void Gallery_AlbumInit(s32 arg0, s32 arg1) {
     }
 
     for (i = 0; i < 36; i++) {
-        unk_D_83403C60* ptr = &D_83403C60[i];
+        unk_D_83402EE0* ptr = &D_83403C60[i];
 
         D_83504090[i] = 0;
         if (Gallery_IsPhotoSpeciesValid(ptr) != 0) {
@@ -1225,3 +1231,5 @@ s32 Gallery_AlbumMain(s32 arg0, s32 arg1) {
 
     return Gallery_AlbumGetResult(&D_83503FC8); // PORT: the caller uses this result (on the N64 it was left in v0)
 }
+
+#endif

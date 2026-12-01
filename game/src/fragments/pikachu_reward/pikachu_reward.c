@@ -512,7 +512,7 @@ void PikachuReward_ShowSuccessEnding(void) {
 
 void PikachuReward_PlayIntroCamera(void) {
     s32 i;
-    CameraNode* temp_s1 = D_83202010->children;
+    CameraNode* temp_s1 = (CameraNode*)D_83202010->children;
 
     D_83202028->rotation.y = 0x1000;
 
@@ -683,7 +683,7 @@ void PikachuReward_SaveToCartridge(void) {
     }
 
     Deck_SetCursor(var_v0, D_832027C8.unk_02);
-    Deck_WriteEntries(&D_832027C8.unk_04, 1, var_v0);
+    Deck_WriteEntries(&(&D_832027C8.unk_04)->species.id, 1, var_v0);
     Deck_CloseAndFlush(var_v0);
     PikachuReward_ShowSaveStatusScreen(0);
     PikachuReward_ShowSaveStatusScreen(0);

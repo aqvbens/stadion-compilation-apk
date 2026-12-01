@@ -596,7 +596,7 @@ void MtxF_TransformVec3s(MtxF* matrix, Vec3s* dest) {
 #define GET_HIGH_S16_OF_32(var) (((s16*)&(var))[0])
 #define GET_LOW_S16_OF_32(var) (((s16*)&(var))[1])
 
-void MtxF_ToFixed(MtxF* dest, MtxF* src) {
+void MtxF_ToFixed(Mtx* dest, MtxF* src) {
     // PORT: the N64 layout is 16 s16 integer parts then 16 s16 fractions in big-endian memory. Fast3D reads the matrix
     // as 32-bit words (two packed 16-bit fields each), so build the words explicitly instead of storing s16 halves.
     u32* words = (u32*)dest;

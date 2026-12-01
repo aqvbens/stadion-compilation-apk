@@ -17,7 +17,7 @@ void GeoNode_Init(GraphNode* arg0, u8 arg1) {
         arg0->nextSibling = arg0;
         arg0->children = NULL;
         arg0->callback = NULL;
-        arg0->callbackArg = NULL;
+        arg0->callbackArg = 0;
     }
 }
 
@@ -31,7 +31,7 @@ void GeoNode_SetCallback(GraphNode* arg0, GraphNodeCallback arg1, void* arg2) {
         fprintf(stderr, "[cb] out=%p\n", (void*)arg1);
 
     if (arg0 != NULL) {
-        arg0->callbackArg = arg2;
+        arg0->callbackArg = (intptr_t)arg2; // PORT: int-conversion
         arg0->callback = arg1;
         if (arg1 != NULL) {
             arg1(0, arg0);
@@ -184,10 +184,10 @@ unk_D_86002F34_alt18* GeoNode_CreateLight(MainPoolState* arg0, unk_D_86002F34_al
     }
 
     if (arg1 != NULL) {
-        arg1->r = r;
-        arg1->g = g;
-        arg1->b = b;
-        arg1->a = a;
+        arg1->unk_18.r = r;
+        arg1->unk_18.g = g;
+        arg1->unk_18.b = b;
+        arg1->unk_18.a = a;
         arg1->unk_1C = arg2;
         arg1->unk_1E = arg3;
         GeoNode_Init(&arg1->node, 0xB);
@@ -202,9 +202,9 @@ unk_D_86002F34_alt19* GeoNode_CreateAmbientLight(MainPoolState* arg0, unk_D_8600
     }
 
     if (arg1 != NULL) {
-        arg1->r = r;
-        arg1->g = g;
-        arg1->b = b;
+        arg1->unk_18.r = r;
+        arg1->unk_18.g = g;
+        arg1->unk_18.b = b;
         GeoNode_Init(&arg1->node, 0xD);
     }
 
@@ -426,8 +426,8 @@ unk_func_80011B94* GeoNode_CreateDisplayList(MainPoolState* arg0, unk_func_80011
 
     if (arg1 != NULL) {
         arg1->gfx = arg3;
-        GeoNode_Init((GraphNode*)arg1, 0x19);
-        arg1->display_node_header.renderLayer = arg2;
+        GeoNode_Init(&arg1->node, 0x19);
+        arg1->node.renderLayer = arg2;
     }
 
     return arg1;
@@ -566,9 +566,9 @@ void GraphNode_AppendChild(GraphNode* arg0, GraphNode* arg1) {
     GraphNode* temp_v1;
 
     if ((arg0 != NULL) && (arg1 != NULL)) {
-        temp_v0 = (GraphNode*)arg0->children; // children is typed as the camera most roots hold first
+        temp_v0 = arg0->children;
         if (temp_v0 == NULL) {
-            arg0->children = (CameraNode*)arg1;
+            arg0->children = arg1;
             arg1->prevSibling = arg1;
             arg1->nextSibling = arg1;
         } else {
@@ -584,19 +584,19 @@ void GraphNode_AppendChild(GraphNode* arg0, GraphNode* arg1) {
 void GraphNode_RemoveChild(GraphNode* arg0, GraphNode* arg1) {
     arg1->prevSibling->nextSibling = arg1->nextSibling;
     arg1->nextSibling->prevSibling = arg1->prevSibling;
-    if ((CameraNode*)arg1 == arg0->children) {
+    if (arg1 == arg0->children) {
         if (arg1 == arg1->nextSibling) {
             arg0->children = NULL;
             return;
         }
-        arg0->children = (CameraNode*)arg1->nextSibling;
+        arg0->children = arg1->nextSibling;
     }
 }
 
 GraphNode* GraphNode_GetChildAtIndex(GraphNode* arg0, s32 arg1) {
     GraphNode* var_v1;
     s32 i;
-    var_v1 = (GraphNode*)arg0->children;
+    var_v1 = arg0->children;
     if (var_v1 != NULL) {
         for (i = 0; i < arg1; i++) {
             var_v1 = var_v1->nextSibling;

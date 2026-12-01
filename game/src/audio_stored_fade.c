@@ -5,8 +5,9 @@
 #include "src/audio_cache.h"
 #include "libnumus/player.h"
 #include "StadionPort.h"
+#include "src/3D140.h"
 
-extern s32 D_80078388;
+
 
 // .data
 u8 D_80078A10[3] = { 0xFF, 0xFF, 0xFF };

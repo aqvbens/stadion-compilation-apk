@@ -22,7 +22,8 @@ void DisplayList_BuildRotationMatrixSegmentAlt(Gfx* gfx) {
  * Geo callback (jump-table slot 0x170). Builds
  * DisplayList_BuildRotationMatrixSegmentAlt on the build pass. Only non-species models reference it.
  */
-void DisplayList_InitRotationMatrixSegmentAlt(s32 arg0, DisplayListState* state) {
+void DisplayList_InitRotationMatrixSegmentAlt(s32 arg0, unk_func_80011B94* display_node) {
+    DisplayListState* state = (DisplayListState*)display_node;
     Gfx* gfx;
 
     if (arg0 == 2) {

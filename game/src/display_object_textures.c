@@ -64,7 +64,7 @@ void func_80018C40(unk_D_86002F34* arg0, arg1_func_80010CA8 arg1) {
     }
 
     for (i = 0; i < arg0->unk_24; i++, var_s2++) {
-        if (var_s2->unk_00 == 0) {
+        if (var_s2->fmt == 0) {
             if (var_s2->type == unk_D_86002F34_018_GFX_TYPE_2) {
                 u16* var_s1 = (u16*)var_s2->texture;
                 // PORT: texels are in N64 (big-endian) byte order in memory; the adjust functions take numeric values
@@ -284,7 +284,7 @@ ModelAnimationBank* Fragment_ProcessGeoLayout(MainPoolState* arg0, Fragment* arg
         }
         bzero(host, sizeof(*host));
         host->modelCount = count;
-        host->nodes = (ModelNodeView**)nodes;
+        host->nodes = (GraphNode**)nodes;
         host->entryPoint = (void*)arg1;
         for (i = 0; i < count; i++) {
             temp_v0_2 = process_geo_layout(arg0, (void*)(uintptr_t)PORT_BE32(*(u32*)(layouts + i * 4)));
@@ -488,12 +488,12 @@ void PokeIcon_OpenModelArchives(void) {
 
 s32 PokeIcon_RequestFrameLoad(ModelLoadContext* arg0, u16 arg1, arg1_func_80010CA8 arg2) {
     s32 sp1C;
-    sp18_func_800198E4* sp18;
+    unk_func_80019600* sp18;
     s32 var_v1;
 
     sp1C = 0;
     if ((arg0->flags & 1) && !(arg0->pendingLoads & 1)) {
-        sp18 = Util_Malloc(sizeof(sp18_func_800198E4));
+        sp18 = Util_Malloc(sizeof(unk_func_80019600));
         if (sp18 != NULL) {
             var_v1 = arg0->bufferIndex;
             if (arg0->flags & 4) {
@@ -502,16 +502,16 @@ s32 PokeIcon_RequestFrameLoad(ModelLoadContext* arg0, u16 arg1, arg1_func_80010C
 
             sp18->unk_00 = 1;
             sp18->unk_02 = arg1 - 1;
-            sp18->unk_04 = &arg0->modelQueue;
+            sp18->queue = &arg0->modelQueue;
             sp18->unk_08 = 0;
             sp18->unk_0C = 0;
-            sp18->unk_10 = arg0->modelBuffers[var_v1];
-            sp18->unk_14 = MODEL_BUFFER_SIZE;
+            sp18->pool = arg0->modelBuffers[var_v1];
+            sp18->size = MODEL_BUFFER_SIZE;
             sp18->unk_18 = arg2;
 
             if ((arg0->loadedModel != NULL) && (arg0->loadedModel->modelId == arg1) &&
                 (arg0->colorVariant.raw == sp18->unk_18.raw)) {
-                osSendMesg(sp18->unk_04, sp18, 1);
+                osSendMesg(sp18->queue, sp18, 1);
             } else {
                 osSendMesg(&D_800ABE10.unk_9D0, sp18, 1);
             }
@@ -532,20 +532,20 @@ s32 PokeIcon_RequestFrameLoadWithVariant(ModelLoadContext* arg0, u16 arg1, arg1_
     return 0;
 }
 
-s32 PokeIcon_RequestBackgroundLoad(ModelLoadContext* arg0, s16* arg1, arg1_func_80019420* arg2) {
+s32 PokeIcon_RequestBackgroundLoad(ModelLoadContext* arg0, s16* arg1, arg1_func_80019420** arg2) {
     s32 sp1C = 0;
-    sp18_func_800198E4* temp_v0;
+    unk_func_80019600* temp_v0;
 
     if ((arg0->flags & 2) && !(arg0->pendingLoads & 2)) {
-        temp_v0 = Util_Malloc(sizeof(sp18_func_800198E4));
+        temp_v0 = Util_Malloc(sizeof(unk_func_80019600));
         if (temp_v0 != NULL) {
             temp_v0->unk_00 = 2;
             temp_v0->unk_02 = 0;
-            temp_v0->unk_04 = &arg0->backgroundQueue;
-            temp_v0->unk_08 = (uintptr_t)arg2;
-            temp_v0->unk_0C = (uintptr_t)arg1;
-            temp_v0->unk_10 = arg0->backgroundBuffer;
-            temp_v0->unk_14 = 0x18000;
+            temp_v0->queue = &arg0->backgroundQueue;
+            temp_v0->unk_08 = arg2;
+            temp_v0->unk_0C = arg1;
+            temp_v0->pool = arg0->backgroundBuffer;
+            temp_v0->size = 0x18000;
 
             osSendMesg(&D_800ABE10.unk_9D0, temp_v0, 1);
 
@@ -557,7 +557,7 @@ s32 PokeIcon_RequestBackgroundLoad(ModelLoadContext* arg0, s16* arg1, arg1_func_
     return sp1C;
 }
 
-s32 PokeIcon_ApplyLoadResult(ModelLoadContext* arg0, sp18_func_800198E4* arg1) {
+s32 PokeIcon_ApplyLoadResult(ModelLoadContext* arg0, unk_func_80019600* arg1) {
     s32 sp1C = 0;
 
     switch (arg1->unk_00) {
@@ -568,7 +568,7 @@ s32 PokeIcon_ApplyLoadResult(ModelLoadContext* arg0, sp18_func_800198E4* arg1) {
                     arg0->bufferIndex ^= 1;
                 }
                 arg0->loadedModel = arg1->unk_08;
-                arg0->modelSize = arg1->unk_14;
+                arg0->modelSize = arg1->size;
                 arg0->colorVariant = arg1->unk_18;
             }
             sp1C = 1;
@@ -577,7 +577,7 @@ s32 PokeIcon_ApplyLoadResult(ModelLoadContext* arg0, sp18_func_800198E4* arg1) {
         case 2:
             arg0->pendingLoads &= ~2;
             arg0->loadedBackground = arg1->unk_08;
-            arg0->backgroundSize = arg1->unk_14;
+            arg0->backgroundSize = arg1->size;
             sp1C = 1;
             break;
     }
@@ -587,7 +587,7 @@ s32 PokeIcon_ApplyLoadResult(ModelLoadContext* arg0, sp18_func_800198E4* arg1) {
 }
 
 s32 PokeIcon_PollFrameLoad(ModelLoadContext* arg0) {
-    sp18_func_800198E4* sp1C;
+    unk_func_80019600* sp1C;
     s32 sp18 = 0;
 
     if (osRecvMesg(&arg0->modelQueue, &sp1C, 0) != -1) {

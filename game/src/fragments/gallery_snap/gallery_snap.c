@@ -1,4 +1,10 @@
 #include "gallery_snap.h"
+
+#if defined(VERSION_PAL)
+s32 Gallery_SnapMain(s32 arg0, s32 arg1) {
+    return 0;
+}
+#else
 #include "src/display_object_textures.h"
 #include "src/model_renderer.h"
 #include "src/graphics_textures.h"
@@ -40,7 +46,7 @@ static s32 D_833032E4;
 static unk_D_83407B38 D_833032E8;
 static BinArchive* D_8330339C;
 static s32 D_833033A0;
-static unk_D_83403C60 D_833033A8;
+static unk_D_83402EE0 D_833033A8;
 static s32 D_83303434;
 static s32 D_83303438;
 static s32 D_8330343C;
@@ -1273,3 +1279,5 @@ s32 Gallery_SnapMain(s32 arg0, s32 arg1) {
 
     return Gallery_SnapGetResult(); // PORT: the caller uses this result (on the N64 it was left in v0)
 }
+
+#endif

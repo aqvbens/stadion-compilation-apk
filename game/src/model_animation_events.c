@@ -101,7 +101,7 @@ void ModelAnim_EndEventContext(void) {
     }
 }
 
-void ModelAnim_GetEventAtFrame(unk_D_86002F34_alt11_018** arg0, unk_D_86002F34_alt11_018* arg1, s32 arg2) {
+void ModelAnim_GetEventAtFrame(unk_D_86002F34_018** arg0, unk_D_86002F34_018* arg1, s32 arg2) {
     unk_D_800ABD00* sp1C;
 
     if ((D_800ABD20 >= 0) && (D_800ABD20 < 2)) {
@@ -111,7 +111,7 @@ void ModelAnim_GetEventAtFrame(unk_D_86002F34_alt11_018** arg0, unk_D_86002F34_a
             // PORT: descriptors in ROM model data are 12 bytes apart (the host struct is larger): Port_DescAt
             *arg0 =
                 Port_DescAt(arg1, ((u8*)sp1C->unk_0C)[ModelAnim_ResolveEventIndex(sp1C->unk_02, sp1C->unk_08, arg2)],
-                            sizeof(unk_D_86002F34_alt11_018));
+                            sizeof(unk_D_86002F34_018));
         }
     }
 }

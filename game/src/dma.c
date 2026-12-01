@@ -6,7 +6,6 @@
 #include "src/util.h"
 #include "StadionPort.h"
 
-extern s16 D_80083C1C;
 
 s32 Storage_QueueRomRead(s32 arg0, void* arg1, s32 arg2, s32 arg3, OSMesgQueue* arg4, s32 arg5) {
     struct UnkStruct80000E80* temp_v0;
