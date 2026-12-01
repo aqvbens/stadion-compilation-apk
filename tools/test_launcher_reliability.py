@@ -117,6 +117,7 @@ int main(int argc, char** argv) {
             result = self.invoke('check', save, home, f'{rom}\n{gb}\n')
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertNotIn('Trainer checksum', result.stdout)
+            self.assertNotIn('not a recognized', result.stdout)
 
     def test_protected_write_backs_up_once_per_session(self):
         with tempfile.TemporaryDirectory() as tmp:

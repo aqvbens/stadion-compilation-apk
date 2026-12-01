@@ -112,12 +112,13 @@ LauncherCheck CheckLauncherFiles(const fs::path& directory, const std::string& s
             result.errors.push_back(label + "Game Boy ROM header or size is invalid. Choose a complete cartridge dump."); continue;
         }
         std::string title(reinterpret_cast<const char*>(rom.data() + 0x134), 16);
-        if (title.find("POKEMON RED") != 0 && title.find("POKEMON BLUE") != 0 && title.find("POKEMON YEL") != 0)
+        const bool japanese = Port::IsJapaneseGen1Rom(rom.data(), rom.size()); // Red/Green/Blue/Yellow (gb_jp_save.h)
+        if (!japanese && title.find("POKEMON RED") != 0 && title.find("POKEMON BLUE") != 0 && title.find("POKEMON YEL") != 0)
             result.warnings.push_back(label + "This cartridge is not a recognized Red, Blue or Yellow release; Stadium compatibility is not assured.");
         static const size_t sizes[] = {0, 0x800, 0x2000, 0x8000, 0x20000, 0x10000};
         const size_t size = rom[0x149] < 6 ? sizes[rom[0x149]] : 0;
         if (size == 0) { result.errors.push_back(label + "Cartridge has no supported battery RAM."); continue; }
-        checkSave(slot.save, label, false, size, Port::IsJapaneseGen1Rom(rom.data(), rom.size()));
+        checkSave(slot.save, label, false, size, japanese);
         if (!slot.save.empty()) {
             const auto battery = fs::absolute(fs::u8path(slot.save)).lexically_normal();
             for (const auto& other : selected) {
