@@ -660,6 +660,7 @@ static void DrawModels(void) {
         battle[s].active = CardOf(s, 1);
         battle[s].obj = &a->displayObject;
         battle[s].faintAnim = (cues != NULL) ? cues->faintCue.id : -1;
+        battle[s].faintEvents = (cues != NULL && cues->faintCue.unk_01 != 0xFF) ? cues->faintCue.unk_01 : -1;
         battle[s].sleepAnim = (cues != NULL && alt) ? cues->sleepIdleCue.id : -1;
     }
     PortEnh_CardModelsDraw(sSides, battle);
@@ -743,7 +744,7 @@ void PortEnh_OrderSelectFrame(const uint8_t required[2], const uint8_t picked[2]
         }
         none[s].active = -1;
         none[s].obj = NULL;
-        none[s].faintAnim = none[s].sleepAnim = -1;
+        none[s].faintAnim = none[s].sleepAnim = none[s].faintEvents = -1;
     }
     PortEnh_CardModelsDraw(sSides, none); // (in the room PortEnh_OrderSelectDisplayListRoom adds; it checks per model)
     Publish();

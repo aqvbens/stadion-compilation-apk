@@ -22,6 +22,7 @@ typedef struct PortEnhCardBattle {
     s32 active;               // its card (-1 none)
     const DisplayObject* obj; // its battle model
     s32 faintAnim;            // its fainting animation, -1 unknown
+    s32 faintEvents;          // the event track (texture changes: the eyes) of its fainting animation, -1 none
     s32 sleepAnim;            // its sleeping idle, -1 none
 } PortEnhCardBattle;
 // Draws the copies into the port's card pictures (after the battle's HUD), animated as the cards' states say.
