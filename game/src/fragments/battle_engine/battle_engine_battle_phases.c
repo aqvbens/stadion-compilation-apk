@@ -414,6 +414,7 @@ void Battle_StartTurn(void) {
 
     side = sBattleScene.scene->actingSide;
     sBattleScene.scene->actingSide = Battle_DetermineMoveOrder(sActivePokemon[0], sActivePokemon[1]);
+    sBattleScene.scene->actingSide = PortCheat_MoveOrder(sBattleScene.scene->actingSide); // PORT: cheat (cheats_battle.c)
 
     runtime = &sActivePokemon[sBattleScene.scene->actingSide]->state.runtime;
     if ((runtime->usedMove & 0xF0) == 0xF0) {

@@ -398,6 +398,17 @@ void PortEnh_DisableShown(void);
 // image the screen tiles), so the bars there sit on the screen's own background; nothing at 4:3.
 void PortEnh_OrderSelectFrame(const uint8_t required[2], const uint8_t picked[2]);
 void PortEnh_OrderSelectEnd(void);
+// Cheats (enhancements/cheats_battle.c, settings in cheats.h; GitHub issue #203, as in Plethron). Each hook leaves the
+// game's own behaviour unless a cheat is on for the player concerned; all are off by default.
+struct BattleMonRuntime;
+void PortCheat_BattleFrame(void);                            // Battle_RenderHud, every frame: Infinite HP, status
+int32_t PortCheat_ShieldDamage(struct BattleMonRuntime* target); // Battle_ApplyDamage: 1 = the target keeps its HP
+int32_t PortCheat_KeepPp(int32_t side);                      // Battle_DecrementPP: 1 = no PP is spent
+// HandleMoveEffectFlags: 1 = the move misses (Opponent never hits) / skips the accuracy roll (Your moves never miss)
+int32_t PortCheat_ForceMiss(struct BattleMonRuntime* user, struct BattleMonRuntime* target);
+int32_t PortCheat_SureHit(struct BattleMonRuntime* user);
+int32_t PortCheat_MoveOrder(int32_t first_side);       // Battle_StartTurn: the side that acts first
+void PortCheat_InitRuntime(struct ActivePokemon* ap);  // end of Battle_InitPokemonRuntimeState: stats
 // More room for display list buffers (Gfx_InitDisplayListBuffers' size) for the summary bars' card models.
 uint32_t PortEnh_OrderSelectDisplayListRoom(void);
 uint32_t PortEnh_BattleDisplayListRoom(void);
@@ -511,7 +522,7 @@ void Port_GbPakRawSave(void* pfs);
 void BattleHud_PortMenuColors(int port, uint8_t start[3], uint8_t end[3]);
 // Field offsets of the Game Boy Tower's emulator context, used by src/port/gb_core.c
 // (game/src/fragments/gb_tower_emulator/gb_tower_emulator_7F9A0.c).
-extern const size_t Port_GbEmuOffsets[10];
+extern const size_t Port_GbEmuOffsets[11];
 
 #ifdef __cplusplus
 }

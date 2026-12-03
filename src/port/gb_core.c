@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "StadionPort.h"
+#include "cheats.h"
 
 typedef uint8_t u8;
 typedef uint16_t u16;
@@ -40,6 +41,7 @@ enum {
     OFF_STADIUM_DATA,
     OFF_BORDER_SHOWN,
     OFF_REG_PC,
+    OFF_PAK_PORT,
 };
 #define EMU_FIELD(emu, k) ((u8*)(emu) + Port_GbEmuOffsets[k])
 
@@ -1274,11 +1276,20 @@ void GbSgb_RenderBorder(void* emu, void* tables) {
     (void)tables;
 }
 
+// GameShark writes go through the bus: D000-DFFF is the work RAM bank the game has switched in (SVBK, Game Boy Color)
+static void CheatWrite(u16 address, u8 value) {
+    const u16 w = (u16)(address - 0xC000);
+    G.wram[w < 0x1000 ? w : (G.svbk ? G.svbk : 1) * 0x1000 + (w - 0x1000)] = value;
+}
+
 // The end of one Game Boy frame (VBlank).
 static void FrameEnd(void* emu) {
     if (G.trnFrames && --G.trnFrames == 0) {
         SgbTransfer(G.trnCmd, G.trnArg);
     }
+    // PORT: the launcher's Game Boy cheats (GameShark codes into work RAM, cheats.h) for this Transfer Pak's cartridge,
+    // where a GameShark writes them: at VBlank
+    Port_GbCheatsApply(CheatWrite, *EMU_FIELD(emu, OFF_PAK_PORT) & 3);
     // the frame goes to the presentation unless the screen is masked (the N64 emulator skips its VBlank hand-over to the
     // RSP task while context 0x5401 is set, 0x8120B0C4): games mask the screen while they load their border through
     // VRAM, so the transfer's tiles are never shown

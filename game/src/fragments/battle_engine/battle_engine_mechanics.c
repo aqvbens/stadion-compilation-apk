@@ -590,6 +590,8 @@ void Battle_ApplyDamage(void) {
                 sBattleTarget->substituteHp -= sBattleDamage;
             }
         }
+    } else if (D_84390288 == 0 && PortCheat_ShieldDamage(sBattleTarget)) {
+        // PORT: cheat Infinite HP (src/port/enhancements/cheats_battle.c): the hit lands, the HP stays
     } else if (D_84390288 == 0) {
         if (sBattleDamage < sBattleTarget->displayHp) {
             sBattleTarget->displayHp -= sBattleDamage;
@@ -610,7 +612,8 @@ void Battle_DecrementPP(s32 arg0) {
     temp_a1 = &sActivePokemon[arg0]->state;
     temp_a2 = &sActivePokemon[arg0]->teamRoster->pokemonPicked[temp_a1->rosterIndex];
 
-    if ((temp_v0->usedMove != 0xA5) && !(temp_v0->immobilizedReason & 7) && !(temp_v0->volatileStatusFlags & 0x40)) {
+    if ((temp_v0->usedMove != 0xA5) && !(temp_v0->immobilizedReason & 7) && !(temp_v0->volatileStatusFlags & 0x40) &&
+        !PortCheat_KeepPp(arg0)) { // PORT: cheat Infinite PP (src/port/enhancements/cheats_battle.c)
         temp_v0->pp[temp_a1->selectedMoveIndex]--;
         if (!(temp_v0->uniqueStatusFlags & 8)) {
             temp_a2->pp[temp_a1->selectedMoveIndex] -= 1;
@@ -660,6 +663,10 @@ void MarkAttackFailed(void) {
 
 /* Check recharge, Dream Eater, Substitute, semi-invulnerability, Mist and accuracy. */
 void HandleMoveEffectFlags(void) {
+    if (PortCheat_ForceMiss(sBattleUser, sBattleTarget)) { // PORT: cheat Opponent never hits (cheats_battle.c)
+        MarkAttackFailed();
+        return;
+    }
     if (sBattleUser->moveCache.effect == 0x50) {
         if (!(sBattleUser->volatileStatusFlags & 0x20) && (sBattleMechanicsSetting[0] == 1)) {
             sBattleUser->volatileStatusFlags |= 0x20;
@@ -696,6 +703,9 @@ void HandleMoveEffectFlags(void) {
         }
 
         if (!(sBattleUser->volatileStatusFlags & 1)) {
+            if (PortCheat_SureHit(sBattleUser)) { // PORT: cheat Your moves never miss (cheats_battle.c)
+                return;
+            }
             if ((sBattleMechanicsSetting[0] != 1) || (sBattleUser->moveCache.effect != 0x11)) {
                 ApplyAccuracyStageMultipliers();
             }
@@ -819,6 +829,7 @@ void Battle_InitPokemonRuntimeState(ActivePokemon* arg0) {
     // clang-format off
     for (i = 0; i < 8; i++) { sp24->statChanges[i] = 7; }
     // clang-format on
+    PortCheat_InitRuntime(arg0); // PORT: cheats Perfect stats / Opponent minimum stats (cheats_battle.c)
 }
 
 /* Report whether the roster entry selected by actionChosen - 1 has HP remaining. */

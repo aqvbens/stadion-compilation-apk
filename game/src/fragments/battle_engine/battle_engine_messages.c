@@ -830,4 +830,5 @@ void Battle_RenderHud(void) {
             break;
     }
     PortEnh_BattleFrame(); // PORT: the enhancements (StadionPort.h), all on by default
+    PortCheat_BattleFrame(); // PORT: cheats, all off by default (src/port/enhancements/cheats_battle.c)
 }
