@@ -253,17 +253,18 @@ class JapaneseSaveTests(unittest.TestCase):
         self.assertEqual(name("チャチャ")[0], intl("CHACHA").hex())
         # too long in Hepburn (15 and 12 letters): Nihon-shiki
         self.assertEqual(name("シシシシシ")[0], intl("SISISISISI").hex())
-        self.assertEqual(name("ツチフジヂ")[0], intl("TUTIHUZIDI").hex())
+        self.assertEqual(name("ツチフジヂ")[0], intl("TUTIFUJIJI").hex())  # only SHI/CHI/TSU change
         self.assertEqual(name("シャシシシ")[0], intl("SYASISISI").hex())
-        self.assertEqual(name("ヅッチシシ")[0], intl("DUTTISISI").hex())
+        self.assertEqual(name("ヅッチシシ")[0], intl("ZUTTISISI").hex())
+        self.assertEqual(name("ジャシシシ")[0], intl("JASISISI").hex())
         # and back to the same kana
-        for text in ("シシシシシ", "シャシシシ", "ツシフジシ"):
+        for text in ("シシシシシ", "シャシシシ", "ツシフジシ", "ジャシシシ"):
             self.assertEqual(name(text)[1], kana(text).hex(), text)
         # a trainer name (7 letters): Nihon-shiki, then cut after the last whole syllable that fits
         self.assertEqual(name("サトシ", 7)[0], intl("SATOSHI").hex())
         self.assertEqual(name("シシシシ", 7)[0], intl("SISISI").hex())
         self.assertEqual(name("シャシャシ", 7)[0], intl("SYASYA").hex())
-        self.assertEqual(name("ヅッチチチ", 7)[0], intl("DUTTITI").hex())
+        self.assertEqual(name("ヅッチチチ", 7)[0], intl("ZUTTITI").hex())
 
     def test_rom_image(self):
         rom = bytearray(0x80000)

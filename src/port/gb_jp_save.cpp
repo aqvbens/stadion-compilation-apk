@@ -24,17 +24,11 @@ const char* const kVoiced[15] = {"GA", "GI", "GU", "GE", "GO", "ZA", "JI", "ZU",
 // Kinds of Japanese characters that change the syllable before or after them.
 enum class Kana { None, Syllable, Sokuon, SmallY, SmallVowel, Other };
 
-Kana Classify(uint8_t c, std::string& text);
-
-// Nihon-shiki spelling of a syllable that Classify gave in Hepburn (SHI -> SI, ヂ -> DI, ...).
-void ToNihonShiki(uint8_t c, std::string& text) {
-    const bool di = c == 0x10 || c == 0x31, du = c == 0x11 || c == 0x32; // ヂ and ヅ (Hepburn JI and ZU)
+// Nihon-shiki spelling of the three-letter Hepburn syllables (SHI -> SI, CHI -> TI, TSU -> TU). FU and JI stay.
+void ToNihonShiki(std::string& text) {
     if (text == "SHI") text = "SI";
     else if (text == "CHI") text = "TI";
     else if (text == "TSU") text = "TU";
-    else if (text == "FU") text = "HU";
-    else if (text == "JI") text = di ? "DI" : "ZI";
-    else if (text == "ZU" && du) text = "DU";
 }
 
 Kana Classify(uint8_t c, std::string& text) {
@@ -119,7 +113,7 @@ std::vector<KanaCode> BuildReverse() {
     static const struct { const char* stem; uint8_t kana; } y[] = {
         {"KY", 0x86}, {"GY", 0x06}, {"NY", 0x95}, {"HY", 0x9A}, {"BY", 0x1A}, {"PY", 0x41}, {"MY", 0x9E}, {"RY", 0xD8},
         {"SH", 0x8B}, {"CH", 0x90}, {"J", 0x0B},
-        {"SY", 0x8B}, {"TY", 0x90}, {"ZY", 0x0B}, {"DY", 0x10}}; // the last four: Nihon-shiki
+        {"SY", 0x8B}, {"TY", 0x90}}; // the last two: Nihon-shiki
     static std::vector<std::string> keep; // storage for the generated strings
     keep.reserve(64);
     const char* vowels[3] = {"A", "U", "O"};
@@ -134,7 +128,7 @@ std::vector<KanaCode> BuildReverse() {
     table.push_back({"VA", 0x82, 0xE9}); table.push_back({"WI", 0x82, 0xB0}); table.push_back({"WE", 0x82, 0xEB});
     table.push_back({"SI", 0x8B, 0}); table.push_back({"TU", 0x91, 0}); table.push_back({"HU", 0x9B, 0});
     table.push_back({"ZI", 0x0B, 0}); table.push_back({"YE", 0x83, 0}); table.push_back({"WU", 0x82, 0});
-    table.push_back({"YI", 0x81, 0}); table.push_back({"WO", 0xAA, 0}); table.push_back({"DU", 0x11, 0});
+    table.push_back({"YI", 0x81, 0}); table.push_back({"WO", 0xAA, 0});
     return table;
 }
 
@@ -301,7 +295,7 @@ std::string Romanize(const uint8_t* jp, bool nihonShiki, std::vector<size_t>& en
     ends.clear();
     for (int i = 0; i < 6 && jp[i] != kEnd; i++) {
         const Kana kind = Classify(jp[i], text);
-        if (kind == Kana::Syllable && nihonShiki) ToNihonShiki(jp[i], text);
+        if (kind == Kana::Syllable && nihonShiki) ToNihonShiki(text);
         switch (kind) {
             case Kana::Syllable:
                 if (sokuon && !IsVowel(text[0])) out += text.compare(0, 2, "CH") == 0 ? 'T' : text[0];
@@ -324,11 +318,7 @@ std::string Romanize(const uint8_t* jp, bool nihonShiki, std::vector<size_t>& en
                 last.clear();
                 break;
             case Kana::SmallVowel:
-                if (last == "HU") { // ファ: F in both spellings, so that it stays apart from ハ
-                    out.resize(out.size() - 2);
-                    out += "F" + text;
-                    if (!ends.empty()) ends.pop_back();
-                } else if (last.size() > 1 && IsVowel(out.back())) {
+                if (last.size() > 1 && IsVowel(out.back())) {
                     out.back() = text[0];
                     if (!ends.empty()) ends.pop_back();
                 } else {
@@ -351,8 +341,8 @@ std::string Romanize(const uint8_t* jp, bool nihonShiki, std::vector<size_t>& en
 
 std::array<uint8_t, 11> JapaneseNameToInternational(const uint8_t* jp, int maxChars) {
     const size_t limit = static_cast<size_t>(std::min(maxChars, 10));
-    // Hepburn when it fits. A longer name (シシシシシ, SHISHISHISHISHI) is spelled in Nihon-shiki (SISISISISI), which
-    // takes at most two letters per kana, so a 5-kana nickname always fits in 10. A trainer name (7 letters) can still
+    // Hepburn when it fits. A longer name (シシシシシ, SHISHISHISHISHI) has its three-letter syllables in Nihon-shiki
+    // (SISISISISI; FU and JI stay), which leaves at most two letters per kana, so a 5-kana nickname always fits in 10. A trainer name (7 letters) can still
     // be too long in Nihon-shiki: it is shortened to the last whole syllable that fits (シシシシシ -> SISISI).
     std::vector<size_t> ends;
     std::string out = Romanize(jp, false, ends);
