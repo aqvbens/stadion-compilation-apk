@@ -168,6 +168,20 @@ Tower runs compatible cartridges through the built-in Game Boy core. Use a separ
 save file for each player. **Check setup** reports file and save-size problems before
 you start.
 
+### Cheats
+
+Cheats are all off by default. Tick **Debug** in the launcher, then open **Cheats**
+beside **Save editor** (on handhelds: **Files & help** > **Cheats**). The button stays
+visible, in amber, while any cheat is set.
+
+- **Stadium battles**: Infinite HP, Infinite PP, Status always good, Your moves never
+  miss, Opponent never hits, Always your turn first, Perfect stats and Opponent
+  minimum stats. Each is ticked per player (1P to 4P, by controller port) and never
+  applies to the COM. They change the running battle only, never the N64 save.
+- **Game Boy**: GameShark codes (`01VVLLHH`, work RAM `C000`-`DFFF`) for the cartridge
+  in each Transfer Pak, written every Game Boy frame while the GB Tower runs it. If
+  you save in the Game Boy game, what the codes changed is kept in its save.
+
 ## Saves and settings
 
 On desktop, `stadion.cfg.json`, logs and the default `saves/` folder live beside

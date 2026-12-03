@@ -4163,15 +4163,16 @@ s32 GbEmu_UpdateFrame(s32 emu_index) {
 
 // PORT: the native Game Boy core (src/port/gb_core.c) replaces the hand-written MIPS emulator; it reaches the context
 // through these offsets: ROM pointer, save RAM (as the code above addresses it), save RAM size, buttons, the save RAM
-// page state and write-back delay tables, the cartridge variant (GbPak_DetectSupportedCartridgeVariant) and the UI
-// asset that starts with Pokémon Yellow's border.
+// page state and write-back delay tables, the cartridge variant (GbPak_DetectSupportedCartridgeVariant), the UI
+// asset that starts with Pokémon Yellow's border, the border flag, the PC and the Transfer Pak's controller port.
 #include <stddef.h>
-const size_t Port_GbEmuOffsets[10] = {
+const size_t Port_GbEmuOffsets[11] = {
     offsetof(unk_D_8122B2C0, romImage),          0x12DF0,
     offsetof(unk_D_8122B2C0, ramSize),           offsetof(unk_D_8122B2C0, buttonsHeld),
     offsetof(unk_D_8122B2C0, sramPageSyncState), offsetof(unk_D_8122B2C0, sramPageSkipSync),
     offsetof(unk_D_8122B2C0, cartridgeVersion),  offsetof(unk_D_8122B2C0, unk_5C58),
     offsetof(unk_D_8122B2C0, unk_5404),          offsetof(unk_D_8122B2C0, regPC),
+    offsetof(unk_D_8122B2C0, pakPort),
 };
 
 /**

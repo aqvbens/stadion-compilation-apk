@@ -23,6 +23,7 @@ To download the game, please see the [latest release](https://github.com/team-hi
 - Anti-aliasing.
 - Frame interpolation for smooth motion.
 - DirectX 11, OpenGL, Metal and Vulkan renderers.
+- Optional cheats: per-player battle cheats and GameShark codes for the GB Tower (all off by default).
 - A launcher that checks your ROM and save files, imports existing N64 saves and backs them up automatically.
 
 ## Acknowledgments
