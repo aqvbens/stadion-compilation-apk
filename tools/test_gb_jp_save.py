@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 DRIVER = r"""#include "gb_jp_save.h"
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -35,10 +37,10 @@ int main(int argc, char** argv) {
     if (mode == "rom") {              // rom <in> <out>
         auto rom = Load(argv[2]); Store(argv[3], OverseasRomImage(rom)); return IsJapaneseGen1Rom(rom.data(), rom.size()) ? 0 : 3;
     }
-    if (mode == "name") {             // name <hex jp name>: romaji, and back to kana (hex)
+    if (mode == "name") {             // name <hex jp name> [max letters]: romaji, and back to kana (hex)
         std::vector<uint8_t> jp(6, 0x50);
         for (size_t i = 0; i < 6 && 2 * i < strlen(argv[2]); i++) jp[i] = (uint8_t)std::stoi(std::string(argv[2] + 2 * i, 2), nullptr, 16);
-        auto intl = JapaneseNameToInternational(jp.data(), 10);
+        auto intl = JapaneseNameToInternational(jp.data(), argc > 3 ? atoi(argv[3]) : 10);
         auto back = InternationalNameToJapanese(intl.data());
         for (auto c : intl) printf("%02x", c); printf(" ");
         for (auto c : back) printf("%02x", c); printf("\n"); return 0;
@@ -242,6 +244,27 @@ class JapaneseSaveTests(unittest.TestCase):
         self.assertEqual(name("ロケット")[1], kana("ロケット").hex())
         self.assertEqual(name("キュウビ")[1], kana("キュウビ").hex())
         self.assertEqual(name("ジュン")[0], intl("JUN").hex())
+
+    def test_long_names_fall_back_to_nihon_shiki(self):
+        def name(text, letters=10):
+            return self.run_driver('name', kana(text).hex(), str(letters)).split()
+        # Hepburn when it fits, even when Nihon-shiki would be shorter
+        self.assertEqual(name("シシ")[0], intl("SHISHI").hex())
+        self.assertEqual(name("チャチャ")[0], intl("CHACHA").hex())
+        # too long in Hepburn (15 and 12 letters): Nihon-shiki
+        self.assertEqual(name("シシシシシ")[0], intl("SISISISISI").hex())
+        self.assertEqual(name("ツチフジヂ")[0], intl("TUTIFUJIJI").hex())  # only SHI/CHI/TSU change
+        self.assertEqual(name("シャシシシ")[0], intl("SYASISISI").hex())
+        self.assertEqual(name("ヅッチシシ")[0], intl("ZUTTISISI").hex())
+        self.assertEqual(name("ジャシシシ")[0], intl("JASISISI").hex())
+        # and back to the same kana
+        for text in ("シシシシシ", "シャシシシ", "ツシフジシ", "ジャシシシ"):
+            self.assertEqual(name(text)[1], kana(text).hex(), text)
+        # a trainer name (7 letters): Nihon-shiki, then cut after the last whole syllable that fits
+        self.assertEqual(name("サトシ", 7)[0], intl("SATOSHI").hex())
+        self.assertEqual(name("シシシシ", 7)[0], intl("SISISI").hex())
+        self.assertEqual(name("シャシャシ", 7)[0], intl("SYASYA").hex())
+        self.assertEqual(name("ヅッチチチ", 7)[0], intl("ZUTTITI").hex())
 
     def test_rom_image(self):
         rom = bytearray(0x80000)
