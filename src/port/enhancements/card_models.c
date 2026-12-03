@@ -27,6 +27,7 @@
 #include "src/matrix.h"
 #include "src/memory.h"
 #include "src/model_animation.h"
+#include "src/model_animation_events.h"
 #include "src/model_renderer.h"
 #include "StadionPort.h"
 
@@ -53,7 +54,10 @@ typedef struct CardModel {
     s32 anim;  // the animation playing (-1 none)
     s32 speed; // 16.16 step
     s32 faintAnim;  // its fainting animation (from its battle cues while it is in battle), -1 unknown
+    s32 faintEvents; // that animation's event track (its texture changes, such as closed eyes), -1 none
     s32 sleepAnim;  // its sleeping idle (the species with one of their own), -1 none: it idles
+    s32 sleepEvents; // the event track of its closed eyes while asleep (from its battle cues), -1 none
+    u8 sleepEyes;    // that track is bound
     u8 faintStarted;
     u8 faintHeld;
     u32 effectFrameFixed;
@@ -108,7 +112,10 @@ static void FreeCard(CardModel* c) {
     c->own = own;
     c->anim = -1;
     c->faintAnim = -1;
+    c->faintEvents = -1;
     c->sleepAnim = -1;
+    c->sleepEvents = -1;
+    c->sleepEyes = 0;
 }
 
 void PortEnh_CardModelsFree(void) {
@@ -287,15 +294,30 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
         // what the species' battle cues say (only loaded for the Pokémon in battle); keep IDLE_ANIM for idle because
         // LoadCard frames models with D_8006FF00, which is tuned for preview idle 1 rather than battle idle 0 (where
         // flying species like Pidgeot and Pidgeotto hover above the card camera)
-        if (battle->faintAnim >= 0) c->faintAnim = battle->faintAnim;
+        if (battle->faintAnim >= 0) {
+            c->faintAnim = battle->faintAnim;
+            c->faintEvents = battle->faintEvents;
+        }
         c->sleepAnim = battle->sleepAnim;
+        if (battle->sleepEvents >= 0) c->sleepEvents = battle->sleepEvents;
+    }
+    if (look.anim != HU_ANIM_SLEEP && c->sleepEyes) {
+        ModelAnim_SetEventTrack(c->obj, -1); // (awake: its eyes open again)
+        c->sleepEyes = 0;
     }
     if (look.anim != HU_ANIM_FAINT) {
+        if (c->faintStarted && c->obj->eventTrack.data != NULL) {
+            ModelAnim_SetEventTrack(c->obj, -1); // (the fainting animation's texture changes end with it)
+        }
         c->faintStarted = c->faintHeld = 0;
     }
     switch (look.anim) {
         case HU_ANIM_FAINT:
             if (c->faintHeld) {
+                // the texture changes stay on their last frame with the pose (the renderer steps them once per frame)
+                if (c->obj->eventTrack.data != NULL) {
+                    ModelAnim_SetEventFrame(c->obj, (s16)(ModelAnim_GetEventEndFrame(c->obj) - 1));
+                }
                 break;
             }
             if (!c->faintStarted && c->faintAnim >= 0 &&
@@ -303,6 +325,11 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
                 c->faintStarted = 1; // with the battle model's (or now, if it has left the field)
                 c->anim = -1;
                 Play(c, c->faintAnim, 0x10000);
+                // with its texture changes (hippodrome-utils #30): the battle binds the fainting cue's event track too
+                // (BattleAnim_SetModelEventTrackAndState): closed or crossed eyes and the like
+                if (c->faintEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->faintEvents)) {
+                    ModelAnim_SetEventFrame(c->obj, 0);
+                }
             } else if (!c->faintStarted && c->faintAnim < 0 && !in_battle) {
                 c->faintHeld = 1; // (its fainting animation is not known: it stops where it is)
                 SetSpeed(c, 0);
@@ -319,6 +346,12 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
             break;
         case HU_ANIM_SLEEP:
             Play(c, (c->sleepAnim >= 0) ? c->sleepAnim : IDLE_ANIM, 0x10000);
+            // closed eyes, as the battle model shows them while it sleeps (Battle_ResetEventTrack,
+            // BattleAnim_TrySetModelEventTrackFromRow: cue row 0xAF's event track, from its end)
+            if (!c->sleepEyes && c->sleepEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->sleepEvents)) {
+                ModelAnim_SetEventFrame(c->obj, (s16)ModelAnim_GetEventEndFrame(c->obj));
+                c->sleepEyes = 1;
+            }
             break;
         case HU_ANIM_FROZEN:
         case HU_ANIM_HOLD:
