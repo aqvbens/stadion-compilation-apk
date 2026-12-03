@@ -56,6 +56,8 @@ typedef struct CardModel {
     s32 faintAnim;  // its fainting animation (from its battle cues while it is in battle), -1 unknown
     s32 faintEvents; // that animation's event track (its texture changes, such as closed eyes), -1 none
     s32 sleepAnim;  // its sleeping idle (the species with one of their own), -1 none: it idles
+    s32 sleepEvents; // the event track of its closed eyes while asleep (from its battle cues), -1 none
+    u8 sleepEyes;    // that track is bound
     u8 faintStarted;
     u8 faintHeld;
     u32 effectFrameFixed;
@@ -112,6 +114,8 @@ static void FreeCard(CardModel* c) {
     c->faintAnim = -1;
     c->faintEvents = -1;
     c->sleepAnim = -1;
+    c->sleepEvents = -1;
+    c->sleepEyes = 0;
 }
 
 void PortEnh_CardModelsFree(void) {
@@ -295,6 +299,11 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
             c->faintEvents = battle->faintEvents;
         }
         c->sleepAnim = battle->sleepAnim;
+        if (battle->sleepEvents >= 0) c->sleepEvents = battle->sleepEvents;
+    }
+    if (look.anim != HU_ANIM_SLEEP && c->sleepEyes) {
+        ModelAnim_SetEventTrack(c->obj, -1); // (awake: its eyes open again)
+        c->sleepEyes = 0;
     }
     if (look.anim != HU_ANIM_FAINT) {
         if (c->faintStarted && c->obj->eventTrack.data != NULL) {
@@ -337,6 +346,12 @@ static void SetLook(CardModel* c, const hu_card* card, const PortEnhCardBattle* 
             break;
         case HU_ANIM_SLEEP:
             Play(c, (c->sleepAnim >= 0) ? c->sleepAnim : IDLE_ANIM, 0x10000);
+            // closed eyes, as the battle model shows them while it sleeps (Battle_ResetEventTrack,
+            // BattleAnim_TrySetModelEventTrackFromRow: cue row 0xAF's event track, from its end)
+            if (!c->sleepEyes && c->sleepEvents >= 0 && ModelAnim_SetEventTrack(c->obj, c->sleepEvents)) {
+                ModelAnim_SetEventFrame(c->obj, (s16)ModelAnim_GetEventEndFrame(c->obj));
+                c->sleepEyes = 1;
+            }
             break;
         case HU_ANIM_FROZEN:
         case HU_ANIM_HOLD:
