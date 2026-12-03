@@ -388,6 +388,9 @@ void PortEnh_PlayerCommandEnd(struct ActivePokemon* a);
 void PortEnh_TurnOrder(int first_side);
 void PortEnh_MoveAttempted(void);
 void PortEnh_MoveStart(void);
+// Disable's message names the target's disabled move (BattleScene_PresentDisable, as its message box opens): the move
+// is revealed on the target's card and kept in the trainer memory (battle_enhancements.c).
+void PortEnh_DisableShown(void);
 // The battle order screen (battle_order_select.c): the summary bars show both parties there too. Each frame it draws
 // (BattleMenu_UpdateOrderSelect, after the screen), and once it has closed (BattleMenu_RunOrderSelectScreen).
 // The frame receives each human side's required pick count and current roster-slot mask; COM sides have count 0.

@@ -2001,6 +2001,7 @@ void BattleScene_PresentDisable(CameraNode* camera) {
                 BattleScene_BeginPhaseSubstep();
                 BattleScene_CleanupOpponentSpecialAnimFlag(sNonActingPokemon);
                 BattleBox_Open(1);
+                PortEnh_DisableShown(); // PORT: the message names the disabled move: reveal it (enhancements)
                 hit_anchor = BattleScene_GetHitCueDefaultAnchor(sNonActingPokemon);
                 BattleAnim_QueueMoveEffectEnd(acting_runtime->usedMove, sActingPokemon, sNonActingPokemon, hit_anchor,
                                               BattleScene_GetHitCueAlternateAnchor(sNonActingPokemon));

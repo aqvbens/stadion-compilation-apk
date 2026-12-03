@@ -557,6 +557,25 @@ void PortEnh_MoveStart(void) {
     sPendingSlot[s] = -1;
 }
 
+// Disable names the move it disabled ("<Pokémon>'s <move> was disabled!", BattleScene_PresentDisable as its message box
+// opens), so that move is revealed on the target's card and, against a COM trainer of the memory, kept in the trainer
+// memory like a move it used (hippodrome-utils issue #23). Not for a Transformed target (its moves are copies).
+void PortEnh_DisableShown(void) {
+    const BattleMonRuntime* rt;
+    s32 s, c;
+    if (!sReady) return;
+    s = !(sBattleScene.scene->actingSide & 1);
+    rt = &sActivePokemon[s]->state.runtime;
+    c = CardOf(s, 0);
+    if (c < 0 || rt->disabledMove == 0 || (rt->uniqueStatusFlags & 8) || PortEnh_MewtwoIsCard(s)) return;
+    if (!hu_side_reveal_move(&sSides[s], c, rt->disabledMove)) return; // (not one of the card's moves)
+    EnhLog("disable: side %d card %d move %u revealed", (int)s, (int)c, rt->disabledMove);
+    if (sHasKey && s != sViewer) {
+        hu_tm_record_move(Port_Enh_Memory(), sKey, sSides[s].cards[c].species, rt->disabledMove);
+        Port_Enh_SaveMemory();
+    }
+}
+
 // ---- the view the summary bars draw (summary_bars.cpp, on the render thread) ----
 
 // Stadium's (Gen 1) type ids -> the library's
