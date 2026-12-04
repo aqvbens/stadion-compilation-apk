@@ -216,7 +216,7 @@ CONTINUE = RecordType("continue", 0x180, StructBody(0x17A, Struct(0x17A, [
     (0x02, "session", CONTINUE_DATA),
     (0x22, "count", S16),
     (0x24, "pokemon", Array(Raw(0x37), 6)),
-    (0x16E, "battle_byte_52", Bytes(6)),  # BattleMon.unk_52 per Pokémon
+    (0x16E, "battle_byte_52", Bytes(6)),  # BattleMon.rentalInfo per Pokémon
     (0x174, "battle_byte_53", Bytes(6)),  # BattleMon.unk_53 per Pokémon
 ])), 0)
 OPTIONS_REC = RecordType("options", 0x28, StructBody(0x22, OPTIONS), 1)
