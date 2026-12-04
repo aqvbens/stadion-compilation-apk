@@ -238,6 +238,10 @@ set(STADION_GAME_WARNINGS
 # The vendored libultra sources stay silent, as 2Ship2Harkinian does for its libultra copy: they are upstream SDK
 # code, not maintained here.
 set_source_files_properties(${PORT_ULTRALIB_SOURCES} PROPERTIES COMPILE_OPTIONS ${PORT_NO_WARNINGS})
+# The decomp's JP-only files (only its yamls/jp/rom.yaml builds them); the port builds the US Rev 2 code. Filtered here,
+# after the word-array wrappers replace their originals, so neither copy is compiled.
+list(FILTER STADIUM_GAME_SOURCES EXCLUDE REGEX
+     "/fragments/(gb_tower_emulator/jp/|parade_debug/|pokemon_lab/pokemon_lab_descriptions\\.c$|battle_engine/battle_engine_(hud_side_status|unused_ring_scatter|animation_system_camera)\\.c$)")
 add_library(stadium_game STATIC ${STADIUM_GAME_SOURCES})
 if(WIN32)
   # Keep Windows GDI declarations from colliding with game types.
