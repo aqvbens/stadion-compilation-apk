@@ -77,11 +77,11 @@ void Gallery_RentalViewerMarkMatchingPikachu(unk_D_838067F0* arg0, BattleMon* ar
     unk_func_83802660_sp28 sp28;
 
     if ((arg0->unk_0018 < 4) && (GbSave_GetPortGame(arg0->unk_0018) == 7) && (arg1->species.id == 0x19)) {
-        GbSave_CopyPlayerIdentity(arg0->unk_0018, &(&sp28)->unk_00);
+        GbSave_CopyPlayerIdentity(arg0->unk_0018, &sp28.unk_00);
         _bcopy(arg1->unk_46, sp28.unk_14, sizeof(arg1->unk_46));
         sp28.unk_12 = arg1->unk_0E;
         if (GbSave_PlayerIdentityMatches(&sp28.unk_12, &sp28) != 0) {
-            arg1->unk_52 |= 0x80;
+            arg1->rentalInfo |= 0x80;
         }
     }
 }
@@ -119,7 +119,7 @@ s32 Gallery_RentalViewerFillPage(unk_D_838067F0* arg0, unk_D_838067F0_0168* arg1
                 for (j = 0; j < 3; j++) {
                     if (i < temp_s3->unk_00) {
                         if (Deck_SetCursor(var_v0, temp_s3->unk_02[i++]) != 0) {
-                            var_s4 += Deck_ReadEntries(&(&arg1->unk_0000[j].unk_004)->species.id, 1, var_v0);
+                            var_s4 += Deck_ReadEntries((u8*)&arg1->unk_0000[j].unk_004, 1, var_v0);
                         }
                     }
                 }
@@ -146,8 +146,8 @@ s32 Gallery_RentalViewerFillPage(unk_D_838067F0* arg0, unk_D_838067F0_0168* arg1
         arg1->unk_0000[i].unk_002 = arg2 * 3 + i;
         arg1->unk_0000[i].unk_003 = arg1->unk_0000[i].unk_004.species.id;
 
-        arg1->unk_0000[i].unk_004.unk_53 = arg2 * 3 + i;
-        arg1->unk_0000[i].unk_004.unk_52 = (arg0->unk_0018 * 0x10) | arg0->unk_001C;
+        arg1->unk_0000[i].unk_004.rentalSlot = arg2 * 3 + i;
+        arg1->unk_0000[i].unk_004.rentalInfo = (arg0->unk_0018 * 0x10) | arg0->unk_001C;
 
         Gallery_RentalViewerMarkMatchingPikachu(arg0, &arg1->unk_0000[i].unk_004);
     }
@@ -245,7 +245,7 @@ void Gallery_RentalViewerConfirmMonSelect(unk_D_838067F0* arg0) {
     if (temp_a1->species.id != 0) {
         arg0->unk_0000 = 7;
         Gallery_CopyPhotoMonFromBattleMon(&D_83407AC8, temp_a1);
-        if ((temp_a1->species.id == 0x19) && (temp_a1->unk_52 & 0x80)) {
+        if ((temp_a1->species.id == 0x19) && (temp_a1->rentalInfo & 0x80)) {
             D_83407AC8.unk_02 = 0x99;
         }
         Audio_PlaySoundEffectById(0x20);

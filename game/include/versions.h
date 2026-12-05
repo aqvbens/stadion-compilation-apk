@@ -4,7 +4,9 @@
 // ROM offsets that the code passes as plain numbers instead of through a segment symbol,
 // so they differ per version.
 // They are typed u8* like the linker-generated *_ROM_START symbols they stand in for.
-#if defined(VERSION_US_REV2)
+#if defined(VERSION_JP)
+#define TRAINER_DATA_ROM_START ((u8*)0x890000)
+#elif defined(VERSION_US_REV2)
 #define TRAINER_DATA_ROM_START ((u8*)0x895000)
 #elif defined(VERSION_PAL_LATE)
 #define TRAINER_DATA_ROM_START ((u8*)0x876000)
@@ -18,6 +20,14 @@
 #define NTSC_PAL(ntsc, pal) (pal)
 #else
 #define NTSC_PAL(ntsc, pal) (ntsc)
+#endif
+
+// Values the Japanese release changes from the international ones. Gives `jp` in the
+// VERSION_JP build and `intl` otherwise.
+#if defined(VERSION_JP)
+#define JP_INTL(jp, intl) (jp)
+#else
+#define JP_INTL(jp, intl) (intl)
 #endif
 
 #endif
