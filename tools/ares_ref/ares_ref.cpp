@@ -8,6 +8,7 @@
 //   hold <from> <to> <BUTTONS>   hold buttons (A, B, Z, START, L, R, UP, DOWN, LEFT, RIGHT, CU, CD, CL, CR; joined
 //                                with +) for frames from..to inclusive
 //   tap <frame> <BUTTONS>         hold for 2 frames
+//   hold2 / tap2                  the same for controller 2
 //   shot <frame> <file.ppm>       save the picture shown at that frame
 //   every <n> <dir>               save a picture every n frames as <dir>/f_<frame>.ppm (for finding a moment)
 //   save <frame> <state.bin>      save the emulator state
@@ -16,7 +17,7 @@
 //                                halfword (experiments: what does the RDP read from there?)
 //   end <frame>                   stop
 // Environment: ARES_REF_FLASH / ARES_REF_FLASH_OUT (Stadium FlashRAM in / out), ARES_REF_GBROM / ARES_REF_GBSAV /
-// ARES_REF_GBSAV_OUT / ARES_REF_GBBOARD (Transfer Pak cartridge), ARES_REF_WAV=<file> (the N64 audio output (AI),
+// ARES_REF_GBSAV_OUT / ARES_REF_GBBOARD (Transfer Pak cartridge; ..2 / ARES_REF_GBSAV2_OUT for controller 2), ARES_REF_WAV=<file> (the N64 audio output (AI),
 // resampled to 48 kHz, as raw signed 16-bit stereo little-endian PCM; <file>.frames gets the u32 sample-frame count
 // written so far at the end of every VI frame, for lining it up with pictures).
 // Battle cross-check (tools/battle_xcheck.py; needs ares with ares-host-hooks.patch, see build.sh):
@@ -132,7 +133,8 @@ std::string detectCic(const uint8_t* ipl3) {
 }
 
 // ---- input / video ----
-std::atomic<uint32_t> gButtons{ 0 };
+std::atomic<uint32_t> gButtons{ 0 };  // controller 1
+std::atomic<uint32_t> gButtons2{ 0 }; // controller 2 (plugged in when the script drives it or ARES_REF_GBROM2 is set)
 enum : uint32_t { bA = 1, bB = 2, bZ = 4, bSTART = 8, bL = 16, bR = 32, bUP = 64, bDOWN = 128, bLEFT = 256,
                   bRIGHT = 512, bCU = 1024, bCD = 2048, bCL = 4096, bCR = 8192 };
 const std::map<std::string, uint32_t> kButtonNames = {
@@ -150,12 +152,19 @@ uint32_t gPicW = 0, gPicH = 0;
 std::atomic<uint64_t> gPictures{ 0 };
 
 struct RefPlatform : ares::Platform {
-    std::shared_ptr<vfs::directory> systemPak, cartridgePak, gbPak;
+    std::shared_ptr<vfs::directory> systemPak, cartridgePak, gbPak[2];
     auto pak(Node::Object node) -> std::shared_ptr<vfs::directory> override {
         if (!node) return {};
         string name = node->name();
         if (name == "Nintendo 64") return systemPak;
-        if (name == "Game Boy Cartridge" || name == "Game Boy Color Cartridge") return gbPak;
+        if (name == "Game Boy Cartridge" || name == "Game Boy Color Cartridge") {
+            // the cartridge of the Transfer Pak in controller 1 or 2: the controller port above it
+            for (auto p = node->parent().lock(); p; p = p->parent().lock()) {
+                if (string{ p->name() } == "Controller Port 2") return gbPak[1];
+                if (string{ p->name() } == "Controller Port 1") return gbPak[0];
+            }
+            return gbPak[0];
+        }
         if (name.endsWith("Cartridge")) return cartridgePak;
         return {};
     }
@@ -188,13 +197,16 @@ struct RefPlatform : ares::Platform {
         }
     }
     auto input(Node::Input::Input node) -> void override {
-        // only controller port 1's gamepad is driven
+        // controller ports 1 and 2's gamepads are driven
         if (auto button = node->cast<Node::Input::Button>()) {
             auto parent = node->parent().lock();
             auto port = parent ? parent->parent().lock() : nullptr;
-            if (!port || string{ port->name() } != "Controller Port 1") return;
+            if (!port) return;
+            string portName = port->name();
+            if (portName != "Controller Port 1" && portName != "Controller Port 2") return;
+            uint32_t held = portName == "Controller Port 1" ? gButtons.load() : gButtons2.load();
             auto it = kNodeNames.find(std::string{ string{ node->name() }.data() });
-            button->setValue(it != kNodeNames.end() && (gButtons.load() & it->second));
+            button->setValue(it != kNodeNames.end() && (held & it->second));
         } else if (auto axis = node->cast<Node::Input::Axis>()) {
             axis->setValue(0);
         }
@@ -746,7 +758,7 @@ void afterFrame() {
 }
 } // namespace xcheck
 
-struct Hold { uint64_t from, to; uint32_t buttons; };
+struct Hold { uint64_t from, to; uint32_t buttons; int pad = 0; };
 struct Fill { uint64_t from, to; uint32_t addr, bytes; uint16_t value; };
 struct Action { std::string kind, arg; uint64_t n; };
 
@@ -778,6 +790,8 @@ static int realMain(int argc, char** argv) {
             if (!(ss >> cmd) || cmd[0] == '#') continue;
             if (cmd == "hold") { Hold h; std::string b; ss >> h.from >> h.to >> b; h.buttons = parseButtons(b); holds.push_back(h); }
             else if (cmd == "tap") { Hold h; std::string b; ss >> h.from >> b; h.to = h.from + 1; h.buttons = parseButtons(b); holds.push_back(h); }
+            else if (cmd == "hold2") { Hold h; std::string b; ss >> h.from >> h.to >> b; h.buttons = parseButtons(b); h.pad = 1; holds.push_back(h); }
+            else if (cmd == "tap2") { Hold h; std::string b; ss >> h.from >> b; h.to = h.from + 1; h.buttons = parseButtons(b); h.pad = 1; holds.push_back(h); }
             else if (cmd == "shot" || cmd == "save" || cmd == "dump") { Action a; a.kind = cmd; ss >> a.n >> a.arg; actions.insert({ a.n, a }); }
             else if (cmd == "fill") { Fill f; std::string a, v; ss >> f.from >> f.to >> a >> f.bytes >> v; f.addr = std::stoul(a, nullptr, 16) & 0x7fffff; f.value = (uint16_t)std::stoul(v, nullptr, 16); fills.push_back(f); }
             else if (cmd == "every") { ss >> everyN >> everyDir; }
@@ -838,34 +852,47 @@ static int realMain(int argc, char** argv) {
     if (auto port = root->find<Node::Port>("Cartridge Slot")) { port->allocate(); port->connect(); }
     if (auto port = root->find<Node::Port>("Controller Port 1")) { port->allocate("Gamepad"); port->connect(); }
     // ARES_REF_GBROM=<file.gb> (+ ARES_REF_GBSAV=<file.sav>, ARES_REF_GBBOARD=MBC5): a Transfer Pak with that cartridge
-    // in controller 1 (needs ares built with the Game Boy core: ARES_CORES="n64;gb")
-    if (const char* gbrom = getenv("ARES_REF_GBROM")) {
+    // in controller 1; ARES_REF_GBROM2 / ARES_REF_GBSAV2 / ARES_REF_GBBOARD2: one in controller 2 (plugs controller 2 in)
+    // (needs ares built with the Game Boy core: ARES_CORES="n64;gb")
+    bool pad2 = getenv("ARES_REF_GBROM2") != nullptr;
+    for (auto& h : holds) pad2 |= h.pad == 1;
+    if (pad2) {
+        if (auto port = root->find<Node::Port>("Controller Port 2")) { port->allocate("Gamepad"); port->connect(); }
+    }
+    for (int ch = 0; ch < 2; ch++) {
+        std::string sfx = ch == 0 ? "" : "2";
+        const char* gbrom = getenv(("ARES_REF_GBROM" + sfx).c_str());
+        if (!gbrom) continue;
         std::ifstream gin(gbrom, std::ios::binary);
         std::vector<uint8_t> gb((std::istreambuf_iterator<char>(gin)), std::istreambuf_iterator<char>());
-        gPlatform.gbPak = std::make_shared<vfs::directory>();
+        auto& gbPak = gPlatform.gbPak[ch];
+        gbPak = std::make_shared<vfs::directory>();
         std::string gtitle(gb.size() > 0x144 ? (const char*)&gb[0x134] : "", gb.size() > 0x144 ? 15 : 0);
-        gPlatform.gbPak->setAttribute("title", string{ gtitle.c_str() });
-        const char* board = getenv("ARES_REF_GBBOARD");
-        gPlatform.gbPak->setAttribute("board", string{ board ? board : "MBC5" });
-        gPlatform.gbPak->append("program.rom", gb);
+        gbPak->setAttribute("title", string{ gtitle.c_str() });
+        const char* board = getenv(("ARES_REF_GBBOARD" + sfx).c_str());
+        gbPak->setAttribute("board", string{ board ? board : "MBC5" });
+        gbPak->append("program.rom", gb);
         std::vector<uint8_t> sram(32 * 1024, 0xFF);
-        if (const char* gbsav = getenv("ARES_REF_GBSAV")) {
+        if (const char* gbsav = getenv(("ARES_REF_GBSAV" + sfx).c_str())) {
             std::ifstream sin(gbsav, std::ios::binary);
             std::vector<uint8_t> d((std::istreambuf_iterator<char>(sin)), std::istreambuf_iterator<char>());
             if (!d.empty()) sram = d;
         }
-        gPlatform.gbPak->append("save.ram", sram);
-        auto pak = root->find<Node::Port>("Controller Port 1/Gamepad/Pak");
+        gbPak->append("save.ram", sram);
+        std::string portPath = "Controller Port " + std::to_string(ch + 1) + "/Gamepad/Pak";
+        auto pak = root->find<Node::Port>(portPath.c_str());
         if (pak) {
             pak->allocate("Transfer Pak");
             pak->connect();
-            if (auto slot = root->find<Node::Port>("Controller Port 1/Gamepad/Pak/Transfer Pak/Cartridge Slot")) {
+            if (auto slot = root->find<Node::Port>((portPath + "/Transfer Pak/Cartridge Slot").c_str())) {
                 slot->allocate();
                 slot->connect();
-                fprintf(stderr, "[ref] Transfer Pak with %s\n", gbrom);
+                fprintf(stderr, "[ref] Transfer Pak %d with %s\n", ch + 1, gbrom);
             } else {
                 fprintf(stderr, "[ref] no Game Boy cartridge slot (ares built without the Game Boy core?)\n");
             }
+        } else {
+            fprintf(stderr, "[ref] controller %d has no pak port\n", ch + 1);
         }
     }
     Nintendo64::system.power(false);
@@ -891,11 +918,12 @@ static int realMain(int argc, char** argv) {
     xcheck::init();
     auto t0 = std::chrono::steady_clock::now();
     for (uint64_t frame = 1; !endFrame || frame <= endFrame; frame++) {
-        uint32_t b = 0;
+        uint32_t b[2] = { 0, 0 };
         for (auto& h : holds) {
-            if (frame >= h.from && frame <= h.to) b |= h.buttons;
+            if (frame >= h.from && frame <= h.to) b[h.pad] |= h.buttons;
         }
-        gButtons = b;
+        gButtons = b[0];
+        gButtons2 = b[1];
         for (auto& f : fills) {
             if (frame < f.from || frame > f.to) continue;
             auto& ram = Nintendo64::rdram.ram;
@@ -955,15 +983,19 @@ static int realMain(int argc, char** argv) {
     }
     double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     fprintf(stderr, "[ref] %llu frames in %.1f s, %llu pictures\n", (unsigned long long)endFrame, secs, (unsigned long long)gPictures.load());
-    // ARES_REF_GBSAV_OUT=<file>: the Transfer Pak cartridge's battery RAM as the game left it
-    if (const char* gbout = getenv("ARES_REF_GBSAV_OUT"); gbout && gPlatform.gbPak) {
-        Nintendo64::controllerPort1.save();
-        if (auto fp = gPlatform.gbPak->read("save.ram")) {
+    // ARES_REF_GBSAV_OUT=<file> (ARES_REF_GBSAV2_OUT for controller 2): the Transfer Pak cartridge's battery RAM as the
+    // game left it
+    for (int ch = 0; ch < 2; ch++) {
+        const char* gbout = getenv(ch == 0 ? "ARES_REF_GBSAV_OUT" : "ARES_REF_GBSAV2_OUT");
+        if (!gbout || !gPlatform.gbPak[ch]) continue;
+        if (ch == 0) Nintendo64::controllerPort1.save();
+        else Nintendo64::controllerPort2.save();
+        if (auto fp = gPlatform.gbPak[ch]->read("save.ram")) {
             std::vector<uint8_t> bytes(fp->size());
             fp->seek(0);
             fp->read({ bytes.data(), bytes.size() });
             std::ofstream(gbout, std::ios::binary).write((const char*)bytes.data(), bytes.size());
-            fprintf(stderr, "[ref] gb save -> %s (%zu bytes)\n", gbout, bytes.size());
+            fprintf(stderr, "[ref] gb save %d -> %s (%zu bytes)\n", ch + 1, gbout, bytes.size());
         }
     }
     if (gPlatform.wav) fclose(gPlatform.wav);
